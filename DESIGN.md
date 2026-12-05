@@ -272,6 +272,7 @@ The rounded card stays. An overline in the card's accent reads `เช็กล�
 
 ### Chapter sources (folded, chosen by the maintainer)
 Each chapter ends with a hairline and one quiet 44px row, "› แหล่งข้อมูล (n)", in Ink 48 at 600 14px. It is closed by default and opens to a plain list of links. The sources stay with the chapter they back (Sources Only rule); folding only stops them competing with the walkthrough. Search can open the fold when a query matches a source label.
+The guide's bottom sources section carries the complete list (`sources_index` block): one group per chapter, the chapter title (600 15px, Ink) linking back to it with a muted count, then the links. It is generated from the same data, so it cannot fall out of step with the folds.
 
 ### Navigation
 - **Site nav:** text pills (600 15px, Ink 80); the current page is a Controller Blue pill. Hidden from the guide header on phones, where the hero back button covers it.

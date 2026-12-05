@@ -16,7 +16,7 @@ UI = {  # default Thai UI labels; override any via data["ui"]
     'ch_over': 'Chapter', 'toc': 'สารบัญ', 'pick': 'เลือกบท', 'goto': 'ไปที่บท', 'to_start': 'เริ่มต้น', 'close': 'ปิด', 'to_top': 'กลับขึ้นบนสุด',
     'search': 'ค้นหา', 'search_placeholder': 'ค้นหา…', 'empty': 'ไม่พบผลลัพธ์ ลองค้นด้วยคำอื่น',
     'collected': 'เก็บแล้ว', 'unit': 'ชิ้น', 'walkthrough': '🗺️ Walkthrough', 'checklist': 'เช็กลิสต์ของสะสม',
-    'tips': 'ทิปบอส/การสู้', 'sources': 'แหล่งข้อมูล:', 'sources_n': 'แหล่งข้อมูล ({n})', 'no_items_summary': 'ไม่มีของสะสมในแหล่งข้อมูล',
+    'tips': 'ทิปบอส/การสู้', 'sources': 'แหล่งข้อมูล:', 'sources_n': 'แหล่งข้อมูล ({n})', 'sources_index': 'อ้างอิงรายบท', 'no_items_summary': 'ไม่มีของสะสมในแหล่งข้อมูล',
     'no_items': 'ไม่มีของสะสมในบทนี้ตามแหล่งข้อมูล', 'start': 'เริ่มบท', 'end': 'จบบท', 'verses': '{n} Verse',
     'no_verses': 'ไม่มี Verse', 'enemy_sub': 'ศัตรูที่แหล่งระบุ',
     'legend_se': 'เริ่ม/จบบท', 'legend_boss': 'ศัตรู/บอส', 'legend_back': 'ต้องย้อนกลับ',
@@ -377,12 +377,13 @@ def has_ext(d):
             or any('routes' in s or any(isinstance(m, dict) and m.get('callouts') for m in s.get('maps', [])) for s in d['sections']))
 
 PDF_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*\.pdf')
-BLOCKS = ('h2', 'h3', 'p', 'list', 'olist', 'table', 'checklist', 'totals', 'unlocks', 'file', 'boss', 'branch', 'endings')
+BLOCKS = ('h2', 'h3', 'p', 'list', 'olist', 'table', 'checklist', 'totals', 'unlocks', 'file', 'boss', 'branch', 'endings', 'sources_index')
 def block_check(b, w, errs, items, keys=None):
     k = [x for x in BLOCKS if x in b]
     if len(k) != 1: errs.append(f'{w}: block needs exactly one of ' + '/'.join(BLOCKS)); return
     k = k[0]
     if k == 'p': check_inline(b['p'], w, errs)
+    if k == 'sources_index' and b['sources_index'] is not True: errs.append(f'{w}: sources_index must be true')
     if k in ('list', 'olist'): [check_inline(x, f'{w}.{k}', errs) for x in b[k]]
     if k == 'checklist': items(b['checklist'], w + '.checklist')
     if k == 'table':
@@ -564,6 +565,16 @@ def render(d, base=ROOT):
         return '<ul class="ends">' + ''.join(
             f'<li><p class="en0"><b>{E(r["name"])}</b>' + (f' <span class="mut">{sanitize_inline(r["how"])[0]}</span>' if r.get('how') else '') + '</p>'
             f'<button type="button" class="enb" aria-expanded="false" data-alt="{E(ui["end_hide"])}">{E(ui["end_show"])}</button><div class="enc" inert><p>{sanitize_inline(r["text"])[0]}</p></div></li>' for r in lst) + '</ul>'
+    def sources_index():
+        """Every chapter's sources, grouped by chapter and linked back to it (the folds at chapter ends
+        stay the place to check one chapter; this is the complete list in one place)."""
+        o = [f'<h3>{E(ui["sources_index"])}</h3><div class="sx">']
+        for s in d['sections']:
+            xs = s.get('sources', []) if s.get('kind') == 'chapter' else []
+            if not xs: continue
+            o.append(f'<h4><a href="#{E(s["id"])}">{E(s["title"])}</a> <span class="mut">· {len(xs)}</span></h4><ul>'
+                     + ''.join(f'<li><a href="{E(x["url"])}">{E(x["label"])}</a></li>' for x in xs) + '</ul>')
+        return ''.join(o) + '</div>'
     def blocks(bl, intro=False):
         o = []
         for b in bl:
@@ -576,6 +587,7 @@ def render(d, base=ROOT):
             elif 'file' in b: o.append(file_html(b['file'], base))
             elif 'checklist' in b: o.append(f'<ul class="ck">{checklist(b["checklist"])}</ul>')
             elif 'totals' in b: o.append('{{TOTALS}}')
+            elif 'sources_index' in b: o.append(sources_index())
             elif 'unlocks' in b: o.append(unlocks_tbl() if unlocks_tbl else '')
             elif 'boss' in b: o.append(boss(b['boss']))
             elif 'branch' in b: o.append(branch(b['branch']))

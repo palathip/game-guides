@@ -19,7 +19,7 @@
   /* Search + platform chips */
   const fx = q.parentElement.querySelector('.fx');
   if (fx) fx.addEventListener('click', () => { q.value = ''; apply(); q.focus(); });
-  let pf = '';
+  let pf = '', hasRecent = false;
   const apply = () => {
     const v = n(q.value.trim());
     let k = 0;
@@ -33,12 +33,19 @@
     if (cnt) cnt.textContent = k === cards.length ? `${cards.length} ${unit}` : `แสดง ${k} จาก ${cards.length} ${unit}`;
     q.closest('.findw')?.classList.toggle('has', !!q.value);
     if (fx) fx.hidden = !q.value;
+    /* The recent row and its grid heading show only for the unfiltered catalog. */
+    const r = $('recent'), h = $('allh'), plain = !v && !pf;
+    if (r) r.hidden = !(hasRecent && plain);
+    if (h) h.hidden = !(hasRecent && plain);
   };
-  q.addEventListener('input', apply);
+  /* Count is announced only after the visitor filters, never on page load. */
+  const live = () => { if (cnt && !cnt.hasAttribute('role')) { cnt.removeAttribute('aria-live'); cnt.setAttribute('role', 'status'); } };
+  q.addEventListener('input', () => { live(); apply(); });
   q.addEventListener('keydown', e => { if (e.key === 'Escape') { q.value = ''; apply(); } });
   if (chips) chips.addEventListener('click', e => {
     const b = e.target.closest('button[data-pf]');
     if (!b) return;
+    live();
     pf = b.dataset.pf;
     for (const c of chips.querySelectorAll('button[data-pf]')) c.setAttribute('aria-pressed', c === b ? 'true' : 'false');
     apply();
@@ -107,7 +114,7 @@
     const m = document.createElement('span');
     m.className = 'rm';
     const p = prog.get(a);
-    m.textContent = p && p[0] ? `เก็บแล้ว ${p[0]}/${p[1]}` : 'เปิดล่าสุด';
+    m.textContent = !p ? '' : p[0] ? `เก็บแล้ว ${p[0]}/${p[1]}` : `เช็กลิสต์ ${p[1]}`;
     tx.append(b, m);
     l.append(th, tx);
     li.append(l);
@@ -117,5 +124,6 @@
     const l = e.target.closest('a[data-slug]');
     if (l) ls.s(RECENT, JSON.stringify([l.dataset.slug, ...read().filter(s => s !== l.dataset.slug)].slice(0, 3)));
   });
-  box.hidden = false;
+  hasRecent = true;
+  apply();
 })();

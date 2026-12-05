@@ -268,7 +268,7 @@ Calm, thumb-sized and unmistakable.
 Key art stays full-bleed. The overline (Game Guide / Controller Guide), the title and the save stats sit in a dark translucent panel (rgba(8,10,12,.62), 8px blur) with corner brackets, up to 720px wide. The hero is always dark, so it uses `--ac-hi`, the accent's light tone, in both themes. Guide pages show three stats: collected `n/m`, sections complete `x/y`, and state. State is the cleared date when the reader pressed **Mark as cleared** (label "เคลียร์เมื่อ"), otherwise "กำลังเล่น". **The Cleared Is Declared Rule:** cleared is something the reader declares; it is never inferred from a full checklist, and a full checklist never shows a Cleared mark. Controller manuals show the panel without stats.
 
 ### Catalog cards (original card + HUD details, chosen by the maintainer)
-The rounded card stays. An overline in the card's accent reads `platforms · N ชิ้น`, uppercase, without letter-spacing. A full-width progress bar with `n/m` replaces the platform icons in the footer. The Cleared badge on the cover is unchanged and follows Mark as cleared only.
+The rounded card stays. An overline in the card's accent reads `platforms · N ชิ้น`, uppercase, without letter-spacing. A full-width progress bar with `n/m` replaces the platform icons in the footer. The Cleared mark on the cover is an arcade **CLEAR stamp**: tilted -6°, the game's light-theme accent fill with white text, a 2px white frame, letter-spaced caps (Latin only), top-right of the cover. It follows Mark as cleared only.
 
 ### Navigation
 - **Site nav:** text pills (600 15px, Ink 80); the current page is a Controller Blue pill. Hidden from the guide header on phones, where the hero back button covers it.
@@ -276,7 +276,7 @@ The rounded card stays. An overline in the card's accent reads `platforms · N �
 - **Back-to-top:** 48px floating circle, bottom right, appears after two screens of scrolling.
 
 ### Progress and Cleared (signature)
-The Save Point's own components. A 4px pill progress bar (Chip Gray track, Controller Blue fill, 0.4s ease-out) beside an "เก็บแล้ว n/total" count; per-section counts that turn Controller Blue and bold when complete; a "Mark as cleared" pill on the hero that inverts to white when pressed; a white "Cleared" badge with a drawn check on the catalog card. On the catalog, each card shows its checklist size or a mini progress bar.
+The Save Point's own components. A 4px pill progress bar (Chip Gray track, Controller Blue fill, 0.4s ease-out) beside an "เก็บแล้ว n/total" count; per-section counts that turn Controller Blue and bold when complete; a "Mark as cleared" pill on the hero that inverts to white when pressed; a tilted CLEAR stamp in the game's accent on the catalog card. On the catalog, each card shows its checklist size or a mini progress bar.
 
 ## Do's and Don'ts
 

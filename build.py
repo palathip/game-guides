@@ -16,7 +16,7 @@ UI = {  # default Thai UI labels; override any via data["ui"]
     'ch_over': 'Chapter', 'toc': 'สารบัญ', 'pick': 'เลือกบท', 'goto': 'ไปที่บท', 'to_start': 'เริ่มต้น', 'close': 'ปิด', 'to_top': 'กลับขึ้นบนสุด',
     'search': 'ค้นหา', 'search_placeholder': 'ค้นหา…', 'empty': 'ไม่พบผลลัพธ์ ลองค้นด้วยคำอื่น',
     'collected': 'เก็บแล้ว', 'unit': 'ชิ้น', 'walkthrough': '🗺️ Walkthrough', 'checklist': 'เช็กลิสต์ของสะสม',
-    'tips': 'ทิปบอส/การสู้', 'sources': 'แหล่งข้อมูล:', 'no_items_summary': 'ไม่มีของสะสมในแหล่งข้อมูล',
+    'tips': 'ทิปบอส/การสู้', 'sources': 'แหล่งข้อมูล:', 'sources_n': 'แหล่งข้อมูล ({n})', 'no_items_summary': 'ไม่มีของสะสมในแหล่งข้อมูล',
     'no_items': 'ไม่มีของสะสมในบทนี้ตามแหล่งข้อมูล', 'start': 'เริ่มบท', 'end': 'จบบท', 'verses': '{n} Verse',
     'no_verses': 'ไม่มี Verse', 'enemy_sub': 'ศัตรูที่แหล่งระบุ',
     'legend_se': 'เริ่ม/จบบท', 'legend_boss': 'ศัตรู/บอส', 'legend_back': 'ต้องย้อนกลับ',
@@ -599,14 +599,17 @@ def render(d, base=ROOT):
             flow = E(json.dumps({'label': 'Walkthrough ' + s['title'], 'nodes': nodes}, ensure_ascii=False, separators=(',', ':')))
             # static text for no-JS / search / text diff; replaced by SVG at runtime
             fallback = '<ol class="flx">' + ''.join(f'<li>{E(n["l"])}{(" · " + E(n["s"])) if n["s"] else ""}</li>' for n in nodes) + '</ol>'
-            src = ' · '.join(f'<a href="{E(x["url"])}">{E(x["label"])}</a>' for x in s.get('sources', []))
+            srcs = s.get('sources', [])
+            # folded per-chapter sources (maintainer chose option C): closed by default, one line
+            src = (f'<details class="srcf"><summary>{E(ui["sources_n"].format(n=len(srcs)))}</summary><ul>'
+                   + ''.join(f'<li><a href="{E(x["url"])}">{E(x["label"])}</a></li>' for x in srcs) + '</ul></details>') if srcs else ''
             secs.append(f'''<details class="ch" id="{E(s['id'])}"{op}><summary><h2>{hud_title(s['title'], ui)}</h2><span class="cnt">{len(typed)} {E(ui['unit'])}</span></summary>
 <p class="sm">{sm}</p>{('<p class="rts">' + ''.join(rchip(r) for r in s['routes']) + '</p>') if s.get('routes') else ''}{area_head(s) if 'area' in s and area_head else ''}{smaps(s)}{blocks(s.get('blocks', []))}
 ''' + ('' if s.get('flow') is False else f'''<h3>{E(ui['walkthrough'])}</h3><div class="lgk"><span style="--k:{C_SE}">{E(ui['legend_se'])}</span><span style="--k:{C_BOSS}">{E(ui['legend_boss'])}</span><span class="dash" style="--k:#f59e0b">{E(ui['legend_back'])}</span></div><p class="fhint">{E(ui['scroll_hint'])}</p><div class="flow" data-flow="{flow}">{fallback}</div>
 <p class="lg">{E(ui['flow_note'])}</p>
 ''') + f'''<h3>{E(ui['checklist'])}</h3><ul class="ck">{checklist(its) or f'<li class="mut">{E(ui["no_items"])}</li>'}</ul>
 <h3>{E(ui['tips'])}</h3><ul>{''.join(f"<li>{sanitize_inline(t)[0]}</li>" for t in s.get('tips', []))}</ul>
-''' + (f'<p class="src">{E(ui["sources"])} {src}</p>' if src else '') + '</details>')
+''' + src + '</details>')
         else:
             for b in s['blocks']:
                 if 'checklist' in b: cnt(b['checklist'])

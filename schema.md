@@ -54,7 +54,7 @@ You only write data.json. Layout, CSS, JS, walkthrough boxes, checklist, search 
 | `enemies` | string[] | ชื่อศัตรู/บอส → กล่องขอบชมพูท้าย Walkthrough |
 | `items` | item[] ✔ | ของสะสมเรียงตามเส้นทาง (ว่าง `[]` ได้) |
 | `tips` | inline-HTML[] | ทิปบอส/การสู้ |
-| `sources` | `{label,url}`[] | ลิงก์แหล่งท้ายบท |
+| `sources` | `{label,url}`[] | ลิงก์แหล่งท้ายบท แสดงเป็นแถบพับ "แหล่งข้อมูล (n)" ที่ปิดไว้ก่อน กดแล้วกางเป็นรายการลิงก์ |
 | `flow` | bool | default true · `false` = ซ่อนไดอะแกรม Walkthrough แนวนอน (หัวข้อ, legend, กล่อง) ของบทนี้ เช็กลิสต์/ทิปยังอยู่ |
 | `blocks` | block[] | เนื้อหาเพิ่ม (แบบเดียวกับ page) แสดงต่อจากแมพ ก่อน Walkthrough · checklist ในนี้นับรวมในสรุป |
 | `maps` | map[] | ภาพประกอบ/แผนที่ของบท แสดงใต้หัวบท ก่อน `blocks` (ดูหัวข้อ maps) |

@@ -5,8 +5,9 @@
  "title": "Mega Man Zero (GBA) – คู่มือเดินภารกิจและของสะสม",
  "heading": "🤖 Mega Man Zero (GBA) – คู่มือเดินภารกิจและของสะสม",
  "storage_key": "mmz1guide:",
+ "accent": "#dc6d2a",
  "footer": "ทำโดยออย 🎮 · ต.ค. 2026",
- "ui": {
+ "ui": {"ch_over": "Mission", 
   "search_placeholder": "ค้นหา เช่น Nuppie, Copy X, Ice Chip…",
   "empty": "ไม่พบผลลัพธ์ ลองค้นด้วยคำอื่น"
  },

@@ -1,0 +1,621 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T17:56:27+00:00",
+  "title": "Design System: Game Guides",
+  "extensions": {
+    "colorMeta": {
+      "controller-blue": {
+        "role": "primary",
+        "displayName": "Controller Blue",
+        "canonical": "oklch(52.2% 0.177 256)",
+        "tonalRamp": [
+          "oklch(15% 0.068 256)",
+          "oklch(27% 0.100 256)",
+          "oklch(39% 0.133 256)",
+          "oklch(51% 0.166 256)",
+          "oklch(63% 0.155 256)",
+          "oklch(75% 0.122 256)",
+          "oklch(86% 0.092 256)",
+          "oklch(95% 0.068 256)"
+        ]
+      },
+      "controller-blue-fill-dark": {
+        "role": "primary",
+        "displayName": "Controller Blue (dark fill)",
+        "canonical": "oklch(62.4% 0.206 255)",
+        "tonalRamp": [
+          "oklch(15% 0.078 255)",
+          "oklch(27% 0.117 255)",
+          "oklch(39% 0.155 255)",
+          "oklch(51% 0.193 255)",
+          "oklch(63% 0.180 255)",
+          "oklch(75% 0.142 255)",
+          "oklch(86% 0.107 255)",
+          "oklch(95% 0.078 255)"
+        ]
+      },
+      "controller-blue-link-dark": {
+        "role": "primary",
+        "displayName": "Controller Blue (dark link)",
+        "canonical": "oklch(82.9% 0.088 252)",
+        "tonalRamp": [
+          "oklch(15% 0.033 252)",
+          "oklch(27% 0.050 252)",
+          "oklch(39% 0.066 252)",
+          "oklch(51% 0.082 252)",
+          "oklch(63% 0.077 252)",
+          "oklch(75% 0.061 252)",
+          "oklch(86% 0.046 252)",
+          "oklch(95% 0.033 252)"
+        ]
+      },
+      "focus-blue": {
+        "role": "primary",
+        "displayName": "Focus Blue",
+        "canonical": "oklch(56.3% 0.193 256)",
+        "tonalRamp": [
+          "oklch(15% 0.074 256)",
+          "oklch(27% 0.110 256)",
+          "oklch(39% 0.146 256)",
+          "oklch(51% 0.181 256)",
+          "oklch(63% 0.169 256)",
+          "oklch(75% 0.134 256)",
+          "oklch(86% 0.101 256)",
+          "oklch(95% 0.074 256)"
+        ]
+      },
+      "on-controller-blue": {
+        "role": "neutral",
+        "displayName": "On Controller Blue",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(23.2% 0.004 286)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(27% 0.002 286)",
+          "oklch(39% 0.003 286)",
+          "oklch(51% 0.004 286)",
+          "oklch(63% 0.003 286)",
+          "oklch(75% 0.003 286)",
+          "oklch(86% 0.002 286)",
+          "oklch(95% 0.001 286)"
+        ]
+      },
+      "ink-80": {
+        "role": "neutral",
+        "displayName": "Ink 80",
+        "canonical": "oklch(32.1% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "ink-48": {
+        "role": "neutral",
+        "displayName": "Ink 48",
+        "canonical": "oklch(54.0% 0.008 286)",
+        "tonalRamp": [
+          "oklch(15% 0.003 286)",
+          "oklch(27% 0.004 286)",
+          "oklch(39% 0.006 286)",
+          "oklch(51% 0.007 286)",
+          "oklch(63% 0.007 286)",
+          "oklch(75% 0.005 286)",
+          "oklch(86% 0.004 286)",
+          "oklch(95% 0.003 286)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(90.7% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "soft-fill": {
+        "role": "neutral",
+        "displayName": "Soft Fill",
+        "canonical": "oklch(95.5% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "parchment": {
+        "role": "neutral",
+        "displayName": "Parchment",
+        "canonical": "oklch(97.1% 0.003 286)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(27% 0.002 286)",
+          "oklch(39% 0.002 286)",
+          "oklch(51% 0.002 286)",
+          "oklch(63% 0.002 286)",
+          "oklch(75% 0.002 286)",
+          "oklch(86% 0.001 286)",
+          "oklch(95% 0.001 286)"
+        ]
+      },
+      "pearl": {
+        "role": "neutral",
+        "displayName": "Pearl",
+        "canonical": "oklch(98.6% 0.003 286)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(27% 0.001 286)",
+          "oklch(39% 0.002 286)",
+          "oklch(51% 0.002 286)",
+          "oklch(63% 0.002 286)",
+          "oklch(75% 0.002 286)",
+          "oklch(86% 0.001 286)",
+          "oklch(95% 0.001 286)"
+        ]
+      },
+      "chip-gray": {
+        "role": "neutral",
+        "displayName": "Chip Gray",
+        "canonical": "oklch(86.5% 0.007 286)",
+        "tonalRamp": [
+          "oklch(15% 0.003 286)",
+          "oklch(27% 0.004 286)",
+          "oklch(39% 0.005 286)",
+          "oklch(51% 0.006 286)",
+          "oklch(63% 0.006 286)",
+          "oklch(75% 0.005 286)",
+          "oklch(86% 0.004 286)",
+          "oklch(95% 0.003 286)"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark)",
+        "canonical": "oklch(97.1% 0.003 286)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(27% 0.002 286)",
+          "oklch(39% 0.002 286)",
+          "oklch(51% 0.002 286)",
+          "oklch(63% 0.002 286)",
+          "oklch(75% 0.002 286)",
+          "oklch(86% 0.001 286)",
+          "oklch(95% 0.001 286)"
+        ]
+      },
+      "ink-48-dark": {
+        "role": "neutral",
+        "displayName": "Ink 48 (dark)",
+        "canonical": "oklch(75.2% 0.006 286)",
+        "tonalRamp": [
+          "oklch(15% 0.002 286)",
+          "oklch(27% 0.003 286)",
+          "oklch(39% 0.004 286)",
+          "oklch(51% 0.005 286)",
+          "oklch(63% 0.005 286)",
+          "oklch(75% 0.004 286)",
+          "oklch(86% 0.003 286)",
+          "oklch(95% 0.002 286)"
+        ]
+      },
+      "hairline-dark": {
+        "role": "neutral",
+        "displayName": "Hairline (dark)",
+        "canonical": "oklch(34.9% 0.003 286)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(27% 0.002 286)",
+          "oklch(39% 0.003 286)",
+          "oklch(51% 0.003 286)",
+          "oklch(63% 0.003 286)",
+          "oklch(75% 0.002 286)",
+          "oklch(86% 0.002 286)",
+          "oklch(95% 0.001 286)"
+        ]
+      },
+      "canvas-dark": {
+        "role": "neutral",
+        "displayName": "Canvas (dark)",
+        "canonical": "oklch(0.0% 0.000 0)",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(27% 0.000 0)",
+          "oklch(39% 0.000 0)",
+          "oklch(51% 0.000 0)",
+          "oklch(63% 0.000 0)",
+          "oklch(75% 0.000 0)",
+          "oklch(86% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "parchment-dark": {
+        "role": "neutral",
+        "displayName": "Parchment (dark)",
+        "canonical": "oklch(22.7% 0.004 286)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(27% 0.002 286)",
+          "oklch(39% 0.003 286)",
+          "oklch(51% 0.004 286)",
+          "oklch(63% 0.003 286)",
+          "oklch(75% 0.003 286)",
+          "oklch(86% 0.002 286)",
+          "oklch(95% 0.001 286)"
+        ]
+      },
+      "soft-fill-dark": {
+        "role": "neutral",
+        "displayName": "Soft Fill (dark)",
+        "canonical": "oklch(29.4% 0.004 286)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(27% 0.002 286)",
+          "oklch(39% 0.003 286)",
+          "oklch(51% 0.003 286)",
+          "oklch(63% 0.003 286)",
+          "oklch(75% 0.002 286)",
+          "oklch(86% 0.002 286)",
+          "oklch(95% 0.001 286)"
+        ]
+      },
+      "danger": {
+        "role": "functional",
+        "displayName": "Danger",
+        "canonical": "oklch(50.1% 0.178 29)",
+        "tonalRamp": [
+          "oklch(15% 0.068 29)",
+          "oklch(27% 0.101 29)",
+          "oklch(39% 0.134 29)",
+          "oklch(51% 0.167 29)",
+          "oklch(63% 0.156 29)",
+          "oklch(75% 0.123 29)",
+          "oklch(86% 0.093 29)",
+          "oklch(95% 0.068 29)"
+        ]
+      },
+      "success": {
+        "role": "functional",
+        "displayName": "Success",
+        "canonical": "oklch(56.8% 0.152 148)",
+        "tonalRamp": [
+          "oklch(15% 0.058 148)",
+          "oklch(27% 0.086 148)",
+          "oklch(39% 0.115 148)",
+          "oklch(51% 0.143 148)",
+          "oklch(63% 0.133 148)",
+          "oklch(75% 0.105 148)",
+          "oklch(86% 0.079 148)",
+          "oklch(95% 0.058 148)"
+        ]
+      },
+      "backtrack-amber": {
+        "role": "functional",
+        "displayName": "Backtrack Amber",
+        "canonical": "oklch(54.7% 0.147 49)",
+        "tonalRamp": [
+          "oklch(15% 0.056 49)",
+          "oklch(27% 0.083 49)",
+          "oklch(39% 0.111 49)",
+          "oklch(51% 0.138 49)",
+          "oklch(63% 0.129 49)",
+          "oklch(75% 0.102 49)",
+          "oklch(86% 0.077 49)",
+          "oklch(95% 0.056 49)"
+        ]
+      },
+      "boss-pink": {
+        "role": "functional",
+        "displayName": "Boss Pink",
+        "canonical": "oklch(72.5% 0.175 350)",
+        "tonalRamp": [
+          "oklch(15% 0.067 350)",
+          "oklch(27% 0.099 350)",
+          "oklch(39% 0.132 350)",
+          "oklch(51% 0.164 350)",
+          "oklch(63% 0.154 350)",
+          "oklch(75% 0.121 350)",
+          "oklch(86% 0.091 350)",
+          "oklch(95% 0.067 350)"
+        ]
+      },
+      "pin-amber": {
+        "role": "functional",
+        "displayName": "Pin Amber",
+        "canonical": "oklch(76.9% 0.165 70)",
+        "tonalRamp": [
+          "oklch(15% 0.063 70)",
+          "oklch(27% 0.093 70)",
+          "oklch(39% 0.124 70)",
+          "oklch(51% 0.154 70)",
+          "oklch(63% 0.144 70)",
+          "oklch(75% 0.114 70)",
+          "oklch(86% 0.086 70)",
+          "oklch(95% 0.063 70)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Guide title over hero art. 56/40/34/28px by width."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Chapter, stage and area headings in collapsible sections; catalog title at 48px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sub-section headings, card titles, picker sheet title."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Walkthrough prose and lists, 68 to 72ch."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Card subtitles, checklist detail, tables."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Picker group labels, table headers, control text."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Counts, progress text, captions, credits. Tabular numerals."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-lift",
+        "value": "0 12px 32px -12px rgba(0,0,0,.28)",
+        "purpose": "Catalog card on hover, hover-capable pointers only."
+      },
+      {
+        "name": "floating-control",
+        "value": "0 6px 20px -6px rgba(0,0,0,.35)",
+        "purpose": "Back-to-top button."
+      },
+      {
+        "name": "badge-lift",
+        "value": "0 2px 8px rgba(0,0,0,.18)",
+        "purpose": "Cleared badge over cover art."
+      },
+      {
+        "name": "field-focus-halo",
+        "value": "0 0 0 4px color-mix(in srgb, #0071e3 22%, transparent)",
+        "purpose": "Catalog search field on focus."
+      },
+      {
+        "name": "note-edge",
+        "value": "inset 0 0 0 1px #e0e0e0",
+        "purpose": "Hairline edge of note panels; not elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Default easing for every state change."
+      },
+      {
+        "name": "duration-press",
+        "value": "150ms",
+        "purpose": "Press scale (0.95 controls, 0.985 cards)."
+      },
+      {
+        "name": "duration-state",
+        "value": "200ms",
+        "purpose": "Colour, border and background changes."
+      },
+      {
+        "name": "duration-progress",
+        "value": "400ms",
+        "purpose": "Progress bar fill."
+      },
+      {
+        "name": "duration-art",
+        "value": "600ms",
+        "purpose": "Cover art zoom on card hover."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Removes scale and slide; colour changes stay."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "374px"
+      },
+      {
+        "name": "sm",
+        "value": "419px"
+      },
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "cards-2",
+        "value": "720px"
+      },
+      {
+        "name": "display",
+        "value": "1068px"
+      },
+      {
+        "name": "cards-3",
+        "value": "1080px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Chapter picker and confirm actions. One per view.",
+      "html": "<button class=\"ds-btn-primary\">เลือกบท</button>",
+      "css": ".ds-btn-primary{background:#0066cc;color:#fff;font:600 17px/1 'Noto Sans Thai', Sarabun, 'Sukhumvit Set', Tahoma, sans-serif;height:44px;padding:0 22px;border:0;border-radius:9999px;cursor:pointer;transition:background .2s cubic-bezier(.16,1,.3,1),transform .15s cubic-bezier(.16,1,.3,1)}.ds-btn-primary:hover{background:#0071e3}.ds-btn-primary:active{transform:scale(.95)}.ds-btn-primary:focus-visible{outline:2px solid #0071e3;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Cancel, reset, clear filters.",
+      "html": "<button class=\"ds-btn-secondary\">ล้างคำค้นและตัวกรอง</button>",
+      "css": ".ds-btn-secondary{background:#f0f0f0;color:#1d1d1f;font:600 15px/1 'Noto Sans Thai', Sarabun, 'Sukhumvit Set', Tahoma, sans-serif;height:44px;padding:0 22px;border:0;border-radius:9999px;cursor:pointer;transition:background .2s cubic-bezier(.16,1,.3,1),transform .15s cubic-bezier(.16,1,.3,1)}.ds-btn-secondary:hover{background:#e0e0e0}.ds-btn-secondary:active{transform:scale(.95)}.ds-btn-secondary:focus-visible{outline:2px solid #0071e3;outline-offset:2px}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Catalog platform filter; selected inverts to ink, exposed as aria-pressed.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">ทั้งหมด</button><button class=\"ds-chip\" aria-pressed=\"false\">Switch</button><button class=\"ds-chip\" aria-pressed=\"false\">PC</button></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:8px}.ds-chip{background:#fff;color:#333;font:600 14px/1 'Noto Sans Thai', Sarabun, 'Sukhumvit Set', Tahoma, sans-serif;height:40px;padding:0 16px;border:1px solid #e0e0e0;border-radius:9999px;cursor:pointer;transition:background .2s cubic-bezier(.16,1,.3,1),border-color .2s cubic-bezier(.16,1,.3,1)}.ds-chip:hover{border-color:#d2d2d7}.ds-chip[aria-pressed=true]{background:#1d1d1f;color:#fff;border-color:#1d1d1f}.ds-chip:focus-visible{outline:2px solid #0071e3;outline-offset:2px}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Pill search with leading magnifier and \"/\" keycap hint.",
+      "html": "<label class=\"ds-find\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input type=\"search\" placeholder=\"ค้นหาเกม\"><kbd>/</kbd></label>",
+      "css": ".ds-find{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 18px;background:#fff;border:1px solid #e0e0e0;border-radius:9999px;color:#6e6e73;transition:border-color .2s cubic-bezier(.16,1,.3,1),box-shadow .2s cubic-bezier(.16,1,.3,1)}.ds-find:focus-within{border-color:#0071e3;box-shadow:0 0 0 4px color-mix(in srgb,#0071e3 22%,transparent)}.ds-find input{flex:1;min-width:0;border:0;outline:0;background:none;font:400 17px/1.2 'Noto Sans Thai', Sarabun, 'Sukhumvit Set', Tahoma, sans-serif;color:#1d1d1f}.ds-find kbd{font:600 13px/1 'Noto Sans Thai', Sarabun, 'Sukhumvit Set', Tahoma, sans-serif;padding:3px 7px;border:1px solid #e0e0e0;border-radius:6px;color:#6e6e73}"
+    },
+    {
+      "name": "Guide Card",
+      "kind": "card",
+      "refersTo": "card-guide",
+      "description": "Catalog card: key art, title, subtitle, platform and checklist progress.",
+      "html": "<a class=\"ds-card\" href=\"#\"><span class=\"ds-cv\"></span><span class=\"ds-cb\"><b>The Last Faith</b><span>บทสรุปตามลำดับเล่นจริง</span></span><span class=\"ds-cf\"><span>PC · PS · Switch</span><span class=\"ds-pg\"><span style=\"width:38%\"></span></span><span class=\"ds-pt\">23/61</span></span></a>",
+      "css": ".ds-card{display:flex;flex-direction:column;width:300px;background:#f5f5f7;border:1px solid #e0e0e0;border-radius:18px;overflow:hidden;color:#1d1d1f;text-decoration:none;font-family:'Noto Sans Thai', Sarabun, 'Sukhumvit Set', Tahoma, sans-serif;transition:box-shadow .3s cubic-bezier(.16,1,.3,1),border-color .3s cubic-bezier(.16,1,.3,1),transform .15s cubic-bezier(.16,1,.3,1)}.ds-card:hover{border-color:#d2d2d7;box-shadow:0 12px 32px -12px rgba(0,0,0,.28)}.ds-card:hover b{color:#0066cc}.ds-card:active{transform:scale(.985)}.ds-card:focus-visible{outline:2px solid #0071e3;outline-offset:2px}.ds-cv{aspect-ratio:16/9;background:linear-gradient(135deg,#2a1f3d,#7a3b2e)}.ds-cb{display:flex;flex-direction:column;gap:4px;padding:16px 20px 8px}.ds-cb b{font:600 21px/1.3 'Noto Sans Thai', Sarabun, 'Sukhumvit Set', Tahoma, sans-serif;transition:color .2s}.ds-cb span{font-size:15px;color:#333}.ds-cf{display:flex;align-items:center;gap:10px;padding:8px 20px 18px;font-size:13px;color:#6e6e73}.ds-pg{flex:1;height:4px;border-radius:9999px;background:#d2d2d7;overflow:hidden}.ds-pg span{display:block;height:100%;background:#0066cc;border-radius:inherit}.ds-pt{font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Site Nav",
+      "kind": "nav",
+      "refersTo": "nav-pill-active",
+      "description": "Text pills; current page is a Controller Blue pill.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">คู่มือเกม</a><a href=\"#\">คู่มือจอย</a></nav>",
+      "css": ".ds-nav{display:flex;gap:4px}.ds-nav a{display:inline-flex;align-items:center;height:44px;padding:0 12px;border-radius:9999px;font:600 15px/1 'Noto Sans Thai', Sarabun, 'Sukhumvit Set', Tahoma, sans-serif;color:#333;text-decoration:none;transition:background .2s cubic-bezier(.16,1,.3,1)}.ds-nav a:hover{background:#f0f0f0}.ds-nav a[aria-current=page]{background:#0066cc;color:#fff}.ds-nav a:focus-visible{outline:2px solid #0071e3;outline-offset:2px}"
+    },
+    {
+      "name": "Checklist Row",
+      "kind": "custom",
+      "description": "Checklist item with type badge; checked rows strike through and fade.",
+      "html": "<div class=\"ds-ck\"><label><input type=\"checkbox\" checked><span class=\"ds-tb\" style=\"--c:#fbbf24\">ไอเท็ม</span><span>หีบหลังรูปปั้นที่ลานโบสถ์</span></label><label><input type=\"checkbox\"><span class=\"ds-tb\" style=\"--c:#93c5fd\">อาวุธ</span><span>ดาบ Ravenous Blade</span></label></div>",
+      "css": ".ds-ck{display:flex;flex-direction:column;font:400 15px/1.6 'Noto Sans Thai', Sarabun, 'Sukhumvit Set', Tahoma, sans-serif;color:#1d1d1f}.ds-ck label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.ds-ck input{width:20px;height:20px;accent-color:#0066cc}.ds-ck input:checked~span:last-child{text-decoration:line-through;opacity:.5}.ds-tb{background:var(--c);color:#1d1d1f;font-size:13px;padding:0 6px;border-radius:5px}"
+    },
+    {
+      "name": "Back to Top",
+      "kind": "button",
+      "description": "Floating 48px circle after two screens of scrolling.",
+      "html": "<button class=\"ds-totop\" aria-label=\"กลับขึ้นบนสุด\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 19V5M5 12l7-7 7 7\"/></svg></button>",
+      "css": ".ds-totop{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid #e0e0e0;background:#f5f5f7;color:#1d1d1f;box-shadow:0 6px 20px -6px rgba(0,0,0,.35);cursor:pointer;transition:transform .15s cubic-bezier(.16,1,.3,1)}.ds-totop:active{transform:scale(.92)}.ds-totop:focus-visible{outline:2px solid #0071e3;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Save Point",
+    "overview": "A save point is where a player stops for a few seconds, checks how far they have come, and goes back in. Every page in this system is built for that moment: a phone held beside the TV or handheld, one glance to find the next step or the missing item, one tap to tick it off, and back to the game. Progress is the heart of it: the checklist, the per-section counts, the progress bar and the Cleared badge are the product's own reward loop, and they get the clearest treatment on the page.\n\nThe incumbent surface is quiet and Apple-like: white and parchment bands, one blue for actions, a single Thai sans at generous line height, pill controls large enough for a thumb, flat panels with hairline edges. Key art carries the colour and the excitement; the interface stays calm around it so text over a busy game screen remains readable. Light and dark themes are first-class and switch from the system or a manual toggle.\n\n**Game-like direction (confirmed by the maintainer).** The interface should feel more like a game in three ways: (1) each game guide takes an accent colour from its own key art instead of the site-wide blue (built: `data.json` `accent`); (2) headings and frames borrow from game UI (built, the maintainer chose \"HUD\" over Quest Log and RPG Window: a letter-spaced accent overline such as CHAPTER 01 / STAGE 01 / AREA 01 / MISSION 01 above each numbered section title, and square panels with corner brackets; the chapter picker became a HUD level select; the guide hero became a HUD save slot and catalog cards gained a HUD overline and full-width progress bar; ask before taking the HUD language anywhere else); (3) presses and ticks answer with short feedback motion (built: press sink, tick pop, level-clear bump).",
+    "keyCharacteristics": [
+      "Calm chrome, loud key art: colour comes from cover and hero images and per-game type badges.",
+      "One action colour (Controller Blue) at a time; neutrals do the rest.",
+      "Pill controls at 44px or taller; panels at 18px radius.",
+      "Flat by default; depth from alternating parchment and canvas bands.",
+      "Thai-first typography: no negative tracking, body line height 1.6."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Each page has exactly one accent: the game's own colour on a guide page, Controller Blue on catalogs and controller manuals. It marks what can be pressed, is selected, or shows progress; it is never decoration and never a background band. On the catalog, each card may carry its own game's accent in its progress bar and hover title.",
+        "section": "colors"
+      },
+      {
+        "name": "The Solved Lightness Rule",
+        "body": "A game accent is a seed hue, not a final colour. `build.py` keeps its hue and chroma and solves lightness per theme (light text and fill at least 4.6:1 on Parchment; dark link text at least 7:1 on Parchment Dark; dark fill carries dark text at least 4.5:1). Never hand-pick the per-theme values.",
+        "section": "colors"
+      },
+      {
+        "name": "The Art Carries Colour Rule",
+        "body": "Saturated colour on a page comes from key art, map imagery and type badges. Chrome stays neutral so content colour reads as meaning.",
+        "section": "colors"
+      },
+      {
+        "name": "The Thai Tracking Rule",
+        "body": "Letter-spacing never goes below 0 and body line height never below 1.6; Thai vowel and tone marks need the room.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Count Rule",
+        "body": "Every count, fraction and progress number uses tabular numerals so 9/61 and 10/61 do not jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-At-Rest Rule",
+        "body": "A surface at rest has no shadow. A shadow means \"this floats\" or \"this is answering you\", never \"this is important\".",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every pressable target at 44px or taller and every count in tabular numerals.",
+      "Do use Controller Blue only for actions, links, selection and progress fill.",
+      "Do alternate Canvas and Parchment bands for long pages instead of adding borders or shadows.",
+      "Do ease with `cubic-bezier(.16,1,.3,1)` and respect `prefers-reduced-motion` by removing scale and slide.",
+      "Do design light and dark together; check text on both Parchment and Parchment Dark.",
+      "Do ask the maintainer, with concrete options, before taking the HUD language to new surfaces."
+    ],
+    "donts": [
+      "Don't add shadows to surfaces at rest.",
+      "Don't put negative letter-spacing or line heights under 1.6 on Thai body text.",
+      "Don't put two accents on one page, or set a guide's accent anywhere but `data.json` `accent`.",
+      "Don't use emoji or Unicode glyphs as interface icons; draw them as 1.75-stroke SVG. (Guide titles may keep their emoji as content.)",
+      "Don't rely on hover for anything essential; hover-only effects stay behind `@media (hover:hover)`."
+    ]
+  }
+}

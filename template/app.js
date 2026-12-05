@@ -28,18 +28,24 @@ const all=()=>{document.querySelectorAll('.flow[data-flow]').forEach(render);mt.
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(all);})();
 
 const K=GG.key;const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};document.querySelectorAll('input[data-k]').forEach(c=>{c.checked=LS.g(K+c.dataset.k)==='1';c.onchange=()=>{LS.s(K+c.dataset.k,c.checked?'1':'0');pg()}});
-function pg(){const a=[...document.querySelectorAll('input[data-k]')];const el=document.getElementById('prog');if(!a.length){el.textContent='';return}el.textContent=GG.ui.collected+' '+a.filter(x=>x.checked).length+'/'+a.length}pg();
+function pg(){const a=[...document.querySelectorAll('input[data-k]')];const el=document.getElementById('prog');if(!a.length){el.textContent='';return}const l=document.createElement('span');l.className='pgl';l.textContent=GG.ui.collected+' ';el.replaceChildren(l,a.filter(x=>x.checked).length+'/'+a.length)}pg();
 document.getElementById('q').oninput=e=>{const v=e.target.value.toLowerCase().trim();document.querySelectorAll('main details').forEach(d=>{let any=false;d.querySelectorAll('.ck li,tr').forEach(li=>{const m=!v||li.textContent.toLowerCase().includes(v);li.classList.toggle('hide',!m&&li.tagName!=='TR'||(!m&&li.querySelector('td')));if(m)any=true});const show=!v||any||d.textContent.toLowerCase().includes(v);d.classList.toggle('hide',!show);if(v&&show)d.open=true})};
 (()=>{const q=document.getElementById('q'),hdr=document.querySelector('header'),bar=document.querySelector('#pbar i'),em=document.getElementById('empty');
-const setH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+8+'px');setH();addEventListener('resize',setH);
+const setH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+8+'px');setH();addEventListener('resize',setH);if(window.ResizeObserver)new ResizeObserver(setH).observe(hdr);
+/* Mobile: search lives behind #qb so the sticky header stays one row. Closing clears the query. */
+const qb=document.getElementById('qb');const qOpen=on=>{hdr.classList.toggle('sq',on);qb.setAttribute('aria-expanded',on?'true':'false');if(on)q.focus();else if(q.value){q.value='';q.oninput({target:q})}};
+if(qb)qb.addEventListener('click',()=>qOpen(!hdr.classList.contains('sq')));
 const secs=[...document.querySelectorAll('main details')];const open0=new Map(secs.map(d=>[d,d.open]));
-secs.forEach(d=>{const c=d.querySelector('.cnt');const b=[...d.querySelectorAll('input[data-k]')];if(!c||!b.length)return;const u=()=>{const n=b.filter(x=>x.checked).length;c.textContent=n+'/'+b.length+' '+GG.ui.unit;c.classList.toggle('done',n===b.length)};b.forEach(x=>x.addEventListener('change',u));u()});
+secs.forEach(d=>{const c=d.querySelector('.cnt');const b=[...d.querySelectorAll('input[data-k]')];if(!c||!b.length)return;let was=null;const u=()=>{const n=b.filter(x=>x.checked).length,full=n===b.length;c.textContent=n+'/'+b.length+' '+GG.ui.unit;c.classList.toggle('done',full);if(was===false&&full){c.classList.remove('lvl');void c.offsetWidth;c.classList.add('lvl')}was=full};b.forEach(x=>x.addEventListener('change',u));u()});
+/* Tick feedback: replay the pop on the row that was just checked. */
+document.querySelectorAll('.ck input[data-k]').forEach(x=>x.addEventListener('change',()=>{const li=x.closest('li');if(!li||!x.checked)return;li.classList.remove('tick');void li.offsetWidth;li.classList.add('tick')}));
+document.addEventListener('animationend',e=>{const t=e.target;if(e.animationName==='gg-row')t.classList.remove('tick');else if(e.animationName==='gg-lvl')t.classList.remove('lvl')});
 const all=[...document.querySelectorAll('input[data-k]')];const up=()=>{bar.style.width=(all.length?all.filter(x=>x.checked).length/all.length*100:0)+'%'};all.forEach(x=>x.addEventListener('change',up));up();
 const run=q.oninput;let t;q.oninput=e=>{clearTimeout(t);t=setTimeout(()=>{run(e);const v=q.value.trim();if(!v)secs.forEach(d=>{d.open=open0.get(d)});em.style.display=v&&secs.every(d=>d.classList.contains('hide'))?'block':'none'},120)};
-q.addEventListener('keydown',e=>{if(e.key==='Escape'){q.value='';q.oninput({target:q})}});})();
+q.addEventListener('keydown',e=>{if(e.key==='Escape'){if(hdr.classList.contains('sq')){qOpen(false);qb.focus()}else{q.value='';q.oninput({target:q})}}});})();
 (()=>{const b=document.getElementById('pkb'),p=document.getElementById('pk'),bg=document.getElementById('pkbg'),cur=document.getElementById('pkc'),x=p.querySelector('.pkx');
 const links=[...p.querySelectorAll('a[data-s]')];
-const open=()=>{p.hidden=false;bg.hidden=false;b.setAttribute('aria-expanded','true');(p.querySelector('a[aria-current=true]')||links[0]).focus({preventScroll:true})};
+const open=()=>{p.hidden=false;bg.hidden=false;b.setAttribute('aria-expanded','true');const c=p.querySelector('a[aria-current=true]');(c||links[0]).focus({preventScroll:true});if(c&&c.offsetTop+c.offsetHeight>p.clientHeight-8)p.scrollTop=c.offsetTop-(p.clientHeight-c.offsetHeight)/2};
 const close=(f)=>{p.hidden=true;bg.hidden=true;b.setAttribute('aria-expanded','false');if(f)b.focus({preventScroll:true})};
 b.onclick=()=>p.hidden?open():close(true);x.onclick=()=>close(true);bg.onclick=()=>close(true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!p.hidden){close(true)}});
@@ -51,6 +57,13 @@ const targets=links.map(a=>document.getElementById(a.dataset.s)).filter(Boolean)
 const mark=id=>{links.forEach(a=>a.setAttribute('aria-current',a.dataset.s===id?'true':'false'));cur.textContent=id&&id!=='intro'?'· '+short[id]:''};
 let tk=0;const upd=()=>{tk=0;const y=document.querySelector('header').getBoundingClientRect().bottom+12;let id='intro',best=-1e9;for(const t of targets){const tp=t.getBoundingClientRect().top;if(tp<=y&&tp>best&&!t.classList.contains('hide')){best=tp;id=t.id}}mark(id)};
 addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});upd();})();
+/* Picker tiles show each section's checklist progress as a thin bar; a full section is "cleared"
+   (.won: accent tile + check). The count is added to the accessible name, which aria-label otherwise fixes. */
+(()=>{const p=document.getElementById('pk');if(!p)return;const rows=[];
+p.querySelectorAll('.grid a[data-s]').forEach(a=>{const d=document.getElementById(a.dataset.s);const bx=d?[...d.querySelectorAll('input[data-k]')]:[];if(!bx.length)return;const i=document.createElement('i');i.className='pc';i.setAttribute('aria-hidden','true');i.innerHTML='<s></s><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';a.append(i);rows.push([a,bx,i.firstChild,a.getAttribute('aria-label')||''])});
+if(!rows.length)return;
+const u=()=>{for(const[a,bx,bar,t]of rows){const n=bx.filter(x=>x.checked).length,m=bx.length;bar.style.width=(n/m*100).toFixed(1)+'%';a.classList.toggle('won',n===m);const l=t+' · '+GG.ui.collected+' '+n+'/'+m;a.setAttribute('aria-label',l);a.title=l}};
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('input[data-k]'))u()});u()})();
 /* Optional checklist sync via one secret GitHub Gist (checklist.json).
    Checklist arrays stay under each game slug. Cleared dates live in _cleared
    {"<slug>":"<ISO>"} and never replace those arrays.
@@ -93,3 +106,34 @@ $('syf').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value!=='save
 $('syx').onclick=()=>{try{localStorage.removeItem(CF)}catch(e){}clearTimeout(t);say('');dlg.close()}}
 enqueue(()=>pull())})();
 GGState.bindThemeSwitch(document.getElementById('thm'));
+/* Phones: wide or wordy tables read as stacked rows (CSS under 640px).
+   Picks tables with >=4 columns, or 3 columns whose non-key cells average >32 chars.
+   Tables sharing the same header text are judged together so one page stays consistent.
+   Each cell gets data-label from its column header; ARIA roles keep table semantics
+   once CSS changes display. Search's .hide on rows still applies. */
+(()=>{const ts=[],grp=new Map();
+for(const t of document.querySelectorAll('main table')){const rows=[...t.rows];if(rows.length<2)continue;
+const head=[...rows[0].cells];if(!head.length||head.some(c=>c.tagName!=='TH'))continue;
+const key=head.map(c=>c.textContent.trim()).join('|'),g=grp.get(key)||{s:0,n:0};
+rows.slice(1).forEach(r=>[...r.cells].slice(1).forEach(c=>{g.s+=c.textContent.trim().length;g.n++}));grp.set(key,g);ts.push([t,rows,head,key])}
+for(const [t,rows,head,key] of ts){const n=head.length,g=grp.get(key),avg=g.n?g.s/g.n:0;if(!(n>=4||(n===3&&avg>32)))continue;
+const body=rows.slice(1);
+t.classList.add('tc');if(t.classList.contains('tck'))t.classList.add('tcx');t.setAttribute('role','table');
+rows.forEach(r=>r.setAttribute('role','row'));head.forEach(c=>c.setAttribute('role','columnheader'));
+body.forEach(r=>[...r.cells].forEach((c,i)=>{c.setAttribute('role','cell');const l=head[i]&&head[i].textContent.trim();if(l)c.dataset.label=l}))}})();
+/* Back-to-top: appears after two screens of scroll; returns focus to the picker. */
+(()=>{const b=document.getElementById('totop');if(!b)return;let tk=0;
+const upd=()=>{tk=0;b.classList.toggle('on',scrollY>innerHeight*2)};addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});upd();
+b.addEventListener('click',()=>{const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;scrollTo({top:0,behavior:rm?'auto':'smooth'});const p=document.getElementById('pkb');if(p)p.focus({preventScroll:true})})})();
+
+/* Hero save slot: collected n/m, sections complete x/y, state (cleared date from Mark as cleared, else playing). */
+(()=>{const h1=document.getElementById('hs1');if(!h1)return;const h2=document.getElementById('hs2'),h3=document.getElementById('hs3');
+const all=[...document.querySelectorAll('input[data-k]')];const secs=[...document.querySelectorAll('main>details')].map(d=>[...d.querySelectorAll('input[data-k]')]).filter(b=>b.length);
+const U=GG.ui;const u=()=>{const n=all.filter(x=>x.checked).length;h1.textContent=n+'/'+all.length;const c=secs.filter(b=>b.every(x=>x.checked)).length;h2.textContent=c+'/'+secs.length;h2.classList.toggle('won',secs.length>0&&c===secs.length);
+let iso='';try{iso=GGState.normCleared(JSON.parse(localStorage.getItem(GGState.CLEARED_KEY)||'{}'))[GGState.slugOf(GG.key)]||''}catch(e){}const dt=iso?new Date(iso):null;
+const ok=!!dt&&!isNaN(dt);h3.textContent=ok?dt.toLocaleDateString(GG.lang==='th'?'th-TH':undefined,{day:'numeric',month:'short'}):U.s_playing;h3.previousElementSibling.textContent=ok?U.s_cleared:U.s_state;h3.classList.toggle('won',ok)};
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('input[data-k]'))u()});
+const b=document.getElementById('clr');if(b)new MutationObserver(u).observe(b,{attributes:true,attributeFilter:['aria-pressed']});
+addEventListener('storage',e=>{if(!e.key||e.key==='gg-cleared')u()});u()})();
+/* CLEAR stamp lands with a thunk when the reader marks the game cleared. */
+(()=>{const b=document.getElementById('clr');if(!b)return;b.addEventListener('click',()=>{requestAnimationFrame(()=>{if(b.getAttribute('aria-pressed')!=='true')return;b.classList.remove('thunk');void b.offsetWidth;b.classList.add('thunk')})});b.addEventListener('animationend',()=>b.classList.remove('thunk'))})();

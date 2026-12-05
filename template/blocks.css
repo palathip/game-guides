@@ -5,7 +5,7 @@
 .rtf button{min-height:36px;padding:0 12px;border:1.5px solid var(--c,var(--chip));border-radius:9999px;background:var(--canvas);color:var(--ink);font:600 13px var(--sans);cursor:pointer}
 .rtf button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--c,var(--focus))}
 .rto{display:none!important}
-.boss{margin:20px 0;padding:16px 20px;border:2px solid #f472b6;border-radius:18px;background:var(--parch)}
+.boss{position:relative;margin:20px 0;padding:18px 20px;border:1px solid var(--hair);border-radius:0;background:var(--parch)}.boss{--fc:#f472b6}.boss::after{content:"";position:absolute;inset:0;pointer-events:none;--l:16px;--w:2px;background:linear-gradient(var(--fc),var(--fc)) top left/var(--l) var(--w),linear-gradient(var(--fc),var(--fc)) top left/var(--w) var(--l),linear-gradient(var(--fc),var(--fc)) top right/var(--l) var(--w),linear-gradient(var(--fc),var(--fc)) top right/var(--w) var(--l),linear-gradient(var(--fc),var(--fc)) bottom left/var(--l) var(--w),linear-gradient(var(--fc),var(--fc)) bottom left/var(--w) var(--l),linear-gradient(var(--fc),var(--fc)) bottom right/var(--l) var(--w),linear-gradient(var(--fc),var(--fc)) bottom right/var(--w) var(--l);background-repeat:no-repeat}@media (forced-colors:active){.boss::after{display:none}}
 .boss .bn{margin:0 0 8px;font:600 19px/1.4 var(--sans);color:var(--ink)}
 .bph{margin-top:12px;padding-top:12px;border-top:1px solid var(--hair)}.bph:first-of-type{border-top:0;padding-top:0}
 .bpl{margin:0 0 4px;font:600 15px var(--sans);color:#db2777}

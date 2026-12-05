@@ -12,7 +12,8 @@ TPL = ROOT / 'template'
 E = lambda s: html.escape(str(s), quote=True)
 LIMIT = 500 * 1024
 UI = {  # default Thai UI labels; override any via data["ui"]
-    'toc': 'สารบัญ', 'pick': 'เลือกบท', 'goto': 'ไปที่บท', 'to_start': '↑ เริ่มต้น', 'close': 'ปิด',
+    'hero_over': 'Game Guide', 's_collected': 'เก็บแล้ว', 's_done': 'บทครบ', 's_state': 'สถานะ', 's_playing': 'กำลังเล่น', 's_cleared': 'เคลียร์เมื่อ',
+    'ch_over': 'Chapter', 'toc': 'สารบัญ', 'pick': 'เลือกบท', 'goto': 'ไปที่บท', 'to_start': 'เริ่มต้น', 'close': 'ปิด', 'to_top': 'กลับขึ้นบนสุด',
     'search': 'ค้นหา', 'search_placeholder': 'ค้นหา…', 'empty': 'ไม่พบผลลัพธ์ ลองค้นด้วยคำอื่น',
     'collected': 'เก็บแล้ว', 'unit': 'ชิ้น', 'walkthrough': '🗺️ Walkthrough', 'checklist': 'เช็กลิสต์ของสะสม',
     'tips': 'ทิปบอส/การสู้', 'sources': 'แหล่งข้อมูล:', 'no_items_summary': 'ไม่มีของสะสมในแหล่งข้อมูล',
@@ -29,13 +30,13 @@ UI = {  # default Thai UI labels; override any via data["ui"]
     'flow_note': 'กล่องเรียงตามลำดับที่แหล่งข้อมูลเล่าเส้นทาง · ขอบเส้นประ = ต้องย้อนกลับ/หันหลัง · ขอบชมพูหนา = ศัตรู/บอสที่แหล่งระบุชื่อ (ตำแหน่งในลำดับเป็นการวางท้ายบทโดยประมาณ ไม่ใช่ลำดับจริง)',
 }
 # root "chapter_mode": "stage" -> chapters are stages: no Verse wording, "verses" optional. data["ui"] still wins.
-STAGE_UI = {'pick': 'เลือกด่าน', 'goto': 'ไปที่ด่าน', 'start': 'เริ่มด่าน', 'end': 'จบด่าน', 'legend_se': 'เริ่ม/จบด่าน',
+STAGE_UI = {'ch_over': 'Stage', 'pick': 'เลือกด่าน', 'goto': 'ไปที่ด่าน', 'start': 'เริ่มด่าน', 'end': 'จบด่าน', 'legend_se': 'เริ่ม/จบด่าน',
     'no_items': 'ไม่มีของสะสมในด่านนี้ตามแหล่งข้อมูล'}
 C_SE, C_BOSS = '#60a5fa', '#f472b6'
 ROUTE_COLORS = ('#60a5fa', '#f59e0b', '#34d399', '#f472b6', '#a78bfa', '#f87171', '#22d3ee', '#a3e635')
 CLEARED_BTN = ('<button type="button" id="clr" class="clr" aria-pressed="false">'
     '<svg class="clr-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>'
-    '<path d="M5 12.5l4.2 4.2L19 7.5"/></svg><span id="clrl">Mark as cleared</span></button>')
+    '<path d="M5 12.5l4.2 4.2L19 7.5"/></svg><span id="clrl">Mark as cleared</span><span class="stmp" aria-hidden="true">Clear</span></button>')
 ALLOWED = {'b', 'strong', 'i', 'em', 'a', 'span', 'br', 'code'}
 ALLOWED_ATTR = {'href', 'class', 'lang', 'title'}
 # HTMLParser consumes an unterminated "<tag" at EOF without a handler and clears rawdata.
@@ -193,6 +194,55 @@ def _site_root(v):
     if not isinstance(v, str) or '//' in v or ':' in v or '\\' in v: return False
     return re.fullmatch(r'(?:\./|\.\./)*', v) is not None
 
+# --- Per-game accent -------------------------------------------------------
+# data["accent"] is one seed colour taken from the game's key art. Only its hue
+# and chroma are kept; lightness is solved per theme so text and fills keep
+# WCAG contrast (>= 4.6 on light surfaces, >= 7 for dark-theme link text).
+def _lin(c):
+    c /= 255
+    return c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+def _gam(c): return 12.92 * c if c <= .0031308 else 1.055 * c ** (1 / 2.4) - .055
+def _oklch(h):
+    import math
+    r, g, b = (_lin(int(h[i:i + 2], 16)) for i in (1, 3, 5))
+    l = (.4122214708*r + .5363325363*g + .0514459929*b) ** (1/3)
+    m = (.2119034982*r + .6806995451*g + .1073969566*b) ** (1/3)
+    s = (.0883024619*r + .2817188376*g + .6299787005*b) ** (1/3)
+    A = 1.9779984951*l - 2.4285922050*m + .4505937099*s
+    B = .0259040371*l + .7827717662*m - .8086757660*s
+    return .2104542553*l + .7936177850*m - .0040720468*s, math.hypot(A, B), math.degrees(math.atan2(B, A)) % 360
+def _hex(L, C, H):
+    import math
+    while True:  # reduce chroma until the colour is inside sRGB
+        a, b = C * math.cos(math.radians(H)), C * math.sin(math.radians(H))
+        l, m, s = ((L + x*a + y*b) ** 3 for x, y in ((.3963377774, .2158037573), (-.1055613458, -.0638541728), (-.0894841775, -1.2914855480)))
+        rgb = (4.0767416621*l - 3.3077115913*m + .2309699292*s, -1.2684380046*l + 2.6097574011*m - .3413193965*s, -.0041960863*l - .7034186147*m + 1.7076147010*s)
+        if all(-1e-4 <= v <= 1 + 1e-4 for v in rgb) or C < .002:
+            return '#' + ''.join('%02x' % round(_gam(min(1, max(0, v))) * 255) for v in rgb)
+        C -= .002
+def _contrast(a, b):
+    y = lambda h: sum(w * _lin(int(h[i:i + 2], 16)) for w, i in ((.2126, 1), (.7152, 3), (.0722, 5)))
+    x, z = sorted((y(a), y(b)), reverse=True)
+    return (x + .05) / (z + .05)
+def accent_vars(seed):
+    """Seed hex -> {'light': {...}, 'dark': {...}} CSS custom properties."""
+    _, C0, H = _oklch(seed)
+    C = min(max(C0 * 1.3, .07), .19)
+    L = .62
+    while _contrast(_hex(L, C, H), '#f5f5f7') < 4.6: L -= .01
+    lt = _hex(L, C, H)
+    L = .70
+    while _contrast(_hex(L, C, H), '#1c1c1e') < 7: L += .01
+    dk = _hex(L, min(C, .14), H)
+    on = _hex(.17, .03, H); fill = _hex(.70, C, H)
+    return {'light': {'blue': lt, 'fill': lt, 'focus': lt, 'on-blue': '#fff', 'mark': _hex(.95, .035, H), 'sel': _hex(.87, .07, H), 'ac-soft': _hex(.93, .05, H), 'ac-hi': dk, 'ac-lo': lt},
+            'dark': {'blue': dk, 'fill': fill, 'focus': dk, 'on-blue': on, 'mark': _hex(.30, .06, H), 'sel': _hex(.38, .09, H), 'ac-soft': _hex(.27, .06, H), 'ac-hi': dk, 'ac-lo': lt}}
+def accent_css(seed):
+    v = accent_vars(seed)
+    decl = lambda t: ';'.join(f'--{k}:{x}' for k, x in v[t].items())
+    return (f'\n/* per-game accent */\n:root{{{decl("light")}}}html[data-theme="dark"]{{{decl("dark")}}}'
+            f'@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{{decl("dark")}}}}}\n')
+
 HEX = re.compile(r'#[0-9a-fA-F]{3,8}')
 def validate_map(d, ids):
     """Optional root worldMap / unlocks and chapter "area" (metroidvania guides). Ids must point at sections/unlocks."""
@@ -204,6 +254,7 @@ def validate_map(d, ids):
     if 'back_href' in d and not _rel_html(d['back_href']): errs.append('root: "back_href" must be a relative .html path')
     if 'back_label' in d and not isinstance(d['back_label'], str): errs.append('root: "back_label" must be a string')
     if 'hero_alt' in d and not isinstance(d['hero_alt'], str): errs.append('root: "hero_alt" must be a string')
+    if 'accent' in d and not (isinstance(d['accent'], str) and re.fullmatch(r'#[0-9a-fA-F]{6}', d['accent'])): errs.append('root: "accent" must be a #rrggbb colour')
     if 'site_root' in d and not _site_root(d['site_root']): errs.append('root: "site_root" must be a relative prefix such as ../../')
     if 'gallery' in d: errs.append('root: "gallery" belongs on a section, not the root')
     U = d.get('unlocks', [])
@@ -425,9 +476,28 @@ def file_html(f, base):
         sys.exit(f'ERROR: file block: PDF not found next to the guide: {href}')
     return f'<p class="src"><a href="{E(href)}">{E(f["label"])}</a></p>'
 
+def hud_title(title, ui):
+    """HUD heading (DESIGN.md, game-UI direction B). "01 – Name" -> overline "Chapter 01" + "Name";
+    "Chapter 2 – Name" -> overline "Chapter 2" + "Name". Only a short prefix with a digit is split,
+    so "แผนที่โลก – กดเลือกพื้นที่" stays one heading. The overline sits inside the <h2>,
+    so the accessible name still reads the whole title."""
+    m = re.fullmatch(r'(.{1,28}?) – (.+)', title, re.S)
+    if not m or not re.search(r'\d', m.group(1)):
+        return E(title)
+    pre = m.group(1)
+    over = f"{ui['ch_over']} {pre}" if pre.isdigit() else pre
+    return f'<span class="ov">{E(over)}</span>{E(m.group(2))}'
+
+def hero_heading(h):
+    """Hero <h1>: show only the game's name. "Name – คู่มือ…" keeps the guide-type tail for
+    screen readers (visually hidden), because on the hero it read as part of the game's title."""
+    name, sep, tail = h.partition(' – ')
+    return E(name) + (f'<span class="sr"> – {E(tail)}</span>' if sep else '')
+
 def render(d, base=ROOT):
     stage = d.get('chapter_mode') == 'stage'
     ui = {**UI, **(STAGE_UI if stage else {}), **d.get('ui', {})}; T = d['types']
+    ui['to_start'] = ui['to_start'].lstrip('↑ ').strip() or UI['to_start']  # the button draws its own icon
     link = d.get('images') == 'files'; feat = has_feat(d); ext = has_ext(d)
     d = {**d, 'sections_by_id': {s['id']: s for s in d['sections']}}
     area_head, unlocks_tbl, world = map_parts(d, ui, base, link) if feat else (None, None, None)
@@ -524,7 +594,7 @@ def render(d, base=ROOT):
             # static text for no-JS / search / text diff; replaced by SVG at runtime
             fallback = '<ol class="flx">' + ''.join(f'<li>{E(n["l"])}{(" · " + E(n["s"])) if n["s"] else ""}</li>' for n in nodes) + '</ol>'
             src = ' · '.join(f'<a href="{E(x["url"])}">{E(x["label"])}</a>' for x in s.get('sources', []))
-            secs.append(f'''<details class="ch" id="{E(s['id'])}"{op}><summary><h2>{E(s['title'])}</h2><span class="cnt">{len(typed)} {E(ui['unit'])}</span></summary>
+            secs.append(f'''<details class="ch" id="{E(s['id'])}"{op}><summary><h2>{hud_title(s['title'], ui)}</h2><span class="cnt">{len(typed)} {E(ui['unit'])}</span></summary>
 <p class="sm">{sm}</p>{('<p class="rts">' + ''.join(rchip(r) for r in s['routes']) + '</p>') if s.get('routes') else ''}{area_head(s) if 'area' in s and area_head else ''}{smaps(s)}{blocks(s.get('blocks', []))}
 ''' + ('' if s.get('flow') is False else f'''<h3>{E(ui['walkthrough'])}</h3><div class="lgk"><span style="--k:{C_SE}">{E(ui['legend_se'])}</span><span style="--k:{C_BOSS}">{E(ui['legend_boss'])}</span><span class="dash" style="--k:#f59e0b">{E(ui['legend_back'])}</span></div><p class="fhint">{E(ui['scroll_hint'])}</p><div class="flow" data-flow="{flow}">{fallback}</div>
 <p class="lg">{E(ui['flow_note'])}</p>
@@ -535,7 +605,7 @@ def render(d, base=ROOT):
             for b in s['blocks']:
                 if 'checklist' in b: cnt(b['checklist'])
             rts = ('<p class="rts">' + ''.join(rchip(r) for r in s['routes']) + '</p>') if s.get('routes') else ''
-            secs.append(f'<details id="{E(s["id"])}"{op}><summary><h2>{E(s["title"])}</h2></summary>{rts}{smaps(s)}{blocks(s["blocks"])}</details>')
+            secs.append(f'<details id="{E(s["id"])}"{op}><summary><h2>{hud_title(s["title"], ui)}</h2></summary>{rts}{smaps(s)}{blocks(s["blocks"])}</details>')
         if s.get('spoiler'):  # blurred + inert until the reveal button is pressed (template/map.js)
             h = secs[-1].replace('<details class="ch" ', '<details class="ch spl" ', 1).replace('<details id=', '<details class="spl" id=', 1)
             i = h.index('</summary>') + len('</summary>')
@@ -552,7 +622,7 @@ def render(d, base=ROOT):
     picker = (f'<div class="rtf" role="group" aria-label="{E(ui["route_filter"])}"><button type="button" aria-pressed="true" data-r="">{E(ui["route_all"])}</button>'
               + ''.join(f'<button type="button" aria-pressed="false" data-r="{E(r)}" style="--c:{rcol[r]}">{E(r)}</button>' for r in sroutes) + '</div>') if sroutes else ''
     picker += ''.join(f'<div class="pg"><h2 class="pgh">{E(g["title"])}</h2><div class="grid {cls[g["style"]]}">' + ''.join(pk(i) for i in g['items']) + '</div></div>' for g in d['picker'])
-    cfg = json.dumps({'key': d['storage_key'], 'lang': d.get('lang', 'th'), 'ui': {'collected': ui['collected'], 'unit': ui['unit']}}, ensure_ascii=False).replace('</', '<\\/')
+    cfg = json.dumps({'key': d['storage_key'], 'lang': d.get('lang', 'th'), 'ui': {k: ui[k] for k in ('collected', 'unit', 's_cleared', 's_playing', 's_state')}}, ensure_ascii=False).replace('</', '<\\/')
     js = (TPL / 'state.js').read_text(encoding='utf-8') + '\n' + (TPL / 'app.js').read_text(encoding='utf-8') + ((TPL / 'map.js').read_text(encoding='utf-8') if feat else '') + ((TPL / 'blocks.js').read_text(encoding='utf-8') if ext else '')
     # Must match template/page.html exactly: <script>const GG={{config}};\n{{js}}</script>
     # The head boot script is hashed too (it does not contain {{ }} placeholders).
@@ -591,7 +661,8 @@ def render(d, base=ROOT):
     # Built guides inline that CSS at guides/<game>/, where the same files are two levels up.
     css = (TPL / 'style.css').read_text(encoding='utf-8') + ((TPL / 'map.css').read_text(encoding='utf-8') if feat else '') + ((TPL / 'blocks.css').read_text(encoding='utf-8') if ext else '')
     css = css.replace('url("fonts/', 'url("../../template/fonts/')
-    rep = {'lang': E(d.get('lang', 'th')), 'title': E(d['title']), 'heading': E(d['heading']), 'slug': E(d.get('game', '')), 'hero': hero, 'picker': picker,
+    if d.get('accent'): css += accent_css(d['accent'])
+    rep = {'lang': E(d.get('lang', 'th')), 'title': E(d['title']), 'heading': hero_heading(d['heading']), 'slug': E(d.get('game', '')), 'hero': hero, 'picker': picker,
            'intro': blocks(d.get('intro', []), True).replace('{{TOTALS}}', totals), 'sections': '\n'.join(secs).replace('{{TOTALS}}', totals),
            'footer': E(d.get('footer', '')), 'config': cfg, 'csp': csp,
            'css': css, 'js': js,
@@ -600,6 +671,8 @@ def render(d, base=ROOT):
            'back_href': E(d.get('back_href') or '../../index.html'),
            'back_label': E(d.get('back_label') or 'กลับไปคู่มือทั้งหมด'),
            'cleared': '' if ref else CLEARED_BTN,
+           'hero_over': E(d.get('ui', {}).get('hero_over') or ('Controller Guide' if ref else ui['hero_over'])),
+           'hero_stats': '' if ref else ('<dl class="hs">' + ''.join(f'<div><dt>{E(ui[k])}</dt><dd id="{i}">–</dd></div>' for k, i in (('s_collected', 'hs1'), ('s_done', 'hs2'), ('s_state', 'hs3'))) + '</dl>'),
            'site_nav': site_nav}
     rep.update({f'ui.{k}': E(v) for k, v in ui.items()})
     return re.sub(r'\{\{([\w.]+)\}\}', lambda m: rep[m.group(1)], tpl), counts

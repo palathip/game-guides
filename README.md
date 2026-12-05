@@ -5,7 +5,7 @@ Content (ZOE) = `guides/<game>/data.json` · Template (LIN) = `template/` · `bu
     python3 build.py guides/bayonetta3/data.json -o /tmp/out.html
     python3 build.py bayonetta3 --check             # validate only
 
-New game: `mkdir guides/<game>` → write data.json per `schema.md` → build.
+New game: `mkdir guides/<game>` → write data.json per `schema.md` → build → add a card to `index.html` with `data-slug`, `data-key` (= `storage_key`), `data-total` (checklist count of the built page) and `data-pf` (`ns ps xb pc gba`). `tests/test_home_catalog.py` checks they match. Catalog search, platform chips, per-card progress and the "เปิดล่าสุด" row live in `template/home.js` (reads localStorage only).
 
 Controller Guide lives in `controllers/`. The catalog is `controllers/index.html` (same card grid as the home page). Each model is `controllers/<id>/data.json` and builds with the same template:
 

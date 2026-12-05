@@ -53,7 +53,7 @@ header nav{flex:none}
 .gr a span{display:none}
 .grid a[aria-current=true]{border:2px solid var(--focus);padding:7px 9px}
 main{padding:0}
-#intro{padding:48px max(24px,calc((100% - 980px)/2)) 56px}#intro:empty{display:none}
+#intro{padding:48px max(24px,calc((100% - 980px)/2)) 56px}#intro:empty{padding:0} /* kept in flow (zero height) so the skip link and the picker's Start button can still scroll to it */
 #intro p,main .w{max-width:68ch}
 main>details :is(p,dd,:not(.ck)>li){max-width:72ch}
 section>h2.h3{font:600 21px/1.19 var(--disp);margin:40px 0 12px}
@@ -480,6 +480,19 @@ main>details:nth-of-type(odd) .note{background:var(--canvas)}
 @keyframes gg-thunk{0%{scale:1.6;opacity:0}55%{scale:.92;opacity:1}100%{scale:1}}
 .clr.thunk{animation:gg-thunk .42s cubic-bezier(.16,1,.3,1)}
 @media (prefers-reduced-motion:reduce){.clr.thunk{animation:none}}
+
+/* ---- Controller manuals (reference profile) ----
+   Stacked tables on phones: the column label sits on its own line above the value, so the
+   value gets the full width instead of a 68% column next to a short label gutter. */
+@media (max-width:640px){
+ [data-kind=reference] table.tc td{padding:2px 0 6px}
+ [data-kind=reference] table.tc td::before{position:static;display:block;width:auto;font:600 13px/1.5 var(--sans)}
+ [data-kind=reference] table.tc td:first-child{padding:0 0 8px}
+}
+/* Wide screens: the item column does not wrap a short label onto two lines. */
+@media (min-width:641px){[data-kind=reference] main table:not(.tc) :is(th,td):first-child{min-width:9em}}
+/* A lone last photo spans the row: centre it and keep a tall image from filling the screen. */
+@media (min-width:800px){[data-kind=reference] .shots figure.map:last-child:nth-child(odd) img{display:block;margin-inline:auto;max-height:480px;width:auto;max-width:100%}[data-kind=reference] .shots figure.map:last-child:nth-child(odd) figcaption{text-align:center}}
 /* Optional (only in guides with worldMap / unlocks / area / spoiler) */
 .wm{margin:24px 0}
 .wmw{overflow-x:auto;border-radius:18px;background:#000}

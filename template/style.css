@@ -130,8 +130,8 @@ header:not(.hbar)>nav{order:1}
 .pk{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:82vh;border-radius:18px 18px 0 0;border:0;padding:10px 16px calc(20px + env(safe-area-inset-bottom))}
 .pk::before{content:"";display:block;width:36px;height:5px;border-radius:9999px;background:var(--chip);margin:0 auto 8px}
 .gr{grid-template-columns:repeat(3,minmax(0,1fr))}
-.grid a span{display:none}
-.grid a{align-items:center;min-height:48px}
+.gr a span{display:none}
+.gr a{align-items:center;min-height:48px}
 }
 @media (max-width:419px){.top h1{font-size:28px}
 }
@@ -398,3 +398,29 @@ summary h2 .ov::after{content:"";flex:1;min-width:24px;height:1px;background:lin
  linear-gradient(var(--fc),var(--fc)) bottom right/var(--l) var(--w),linear-gradient(var(--fc),var(--fc)) bottom right/var(--w) var(--l);background-repeat:no-repeat}
 main>details:nth-of-type(odd) .note{background:var(--canvas)}
 @media (forced-colors:active){.note::after{display:none}summary h2 .ov::after{background:CanvasText}}
+
+/* ---- Chapter picker as a HUD stage list (maintainer chose option B) ----
+   main/side groups: one row per chapter = number, name, progress (n/m, accent + check when full).
+   The current chapter gets the accent tint and corner brackets. Ref groups stay compact square chips.
+   Group labels are Thai, so no letter-spacing (Thai Tracking Rule). */
+.pgh{display:flex;align-items:center;gap:10px;font:700 13px/1.4 var(--sans);color:var(--blue);margin:18px 0 6px}
+.pgh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--blue),transparent)}
+.pk .grid:is(.gm,.gj){display:block}
+.pk .grid:is(.gm,.gj) a{position:relative;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:48px;padding:8px 12px;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:none;break-inside:avoid}
+.pk .grid:is(.gm,.gj) a b{flex:none;min-width:2.4em;font:700 13px/1 var(--sans);letter-spacing:.08em;font-variant-numeric:tabular-nums;color:var(--blue)}
+.pk .grid:is(.gm,.gj) a span{flex:1;min-width:0;font-size:15px;line-height:1.35;color:var(--ink);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .grid a .pc{flex:none;display:inline-flex;align-items:center;gap:4px;font:400 13px/1 var(--sans);font-style:normal;color:var(--ink48);font-variant-numeric:tabular-nums}
+.pk .grid a .pc.full{color:var(--blue);font-weight:600}
+.pk .grid a .pc svg{width:14px;height:14px}
+.pk .grid:is(.gm,.gj) a[aria-current=true]{background:var(--ac-soft);border:0;border-bottom:1px solid transparent;padding:8px 12px}
+.pk .grid:is(.gm,.gj) a[aria-current=true]::after{content:"";position:absolute;inset:0;pointer-events:none;--l:10px;--w:2px;background:
+ linear-gradient(var(--blue),var(--blue)) top left/var(--l) var(--w),linear-gradient(var(--blue),var(--blue)) top left/var(--w) var(--l),
+ linear-gradient(var(--blue),var(--blue)) top right/var(--l) var(--w),linear-gradient(var(--blue),var(--blue)) top right/var(--w) var(--l),
+ linear-gradient(var(--blue),var(--blue)) bottom left/var(--l) var(--w),linear-gradient(var(--blue),var(--blue)) bottom left/var(--w) var(--l),
+ linear-gradient(var(--blue),var(--blue)) bottom right/var(--l) var(--w),linear-gradient(var(--blue),var(--blue)) bottom right/var(--w) var(--l);background-repeat:no-repeat}
+@media (hover:hover){.pk .grid:is(.gm,.gj) a:hover{background:var(--parch)}.pk .grid:is(.gm,.gj) a[aria-current=true]:hover{background:var(--ac-soft)}}
+.pk .grid:is(.gm,.gj) a:active{transform:none;background:var(--ac-soft)}
+.pk .gr a{border-radius:0}
+.pk .gr a[aria-current=true]{border-color:var(--blue)}
+@media (min-width:641px){.pk .grid:is(.gm,.gj){columns:2;column-gap:24px}}
+@media (forced-colors:active){.pk .grid a[aria-current=true]::after{display:none}.pk .grid a[aria-current=true]{outline:2px solid Highlight}}

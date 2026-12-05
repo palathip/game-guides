@@ -82,7 +82,7 @@
    "blocks": [
     {
      "table": {
-      "head": ["รายการ", "ค่า", "แหล่งที่มา"],
+      "head": ["รายการ", "ค่า", "แหล่งที่มา"], "bare": [1],
       "rows": [
        ["ชื่อรุ่น", "AceGamer T50 Wireless Pocket Controller คู่มือพิมพ์ Model No. Pocket Controller และ N-S/PC/iOS/Android Wireless Controller", "หน้าสินค้า, คู่มือ"],
        ["สีที่วางขาย", "ขาว, ดำ, ฟ้า, ชมพู และชุด 2 ชิ้น", "หน้าสินค้า"],

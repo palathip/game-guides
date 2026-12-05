@@ -36,7 +36,7 @@ C_SE, C_BOSS = '#60a5fa', '#f472b6'
 ROUTE_COLORS = ('#60a5fa', '#f59e0b', '#34d399', '#f472b6', '#a78bfa', '#f87171', '#22d3ee', '#a3e635')
 CLEARED_BTN = ('<button type="button" id="clr" class="clr" aria-pressed="false">'
     '<svg class="clr-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>'
-    '<path d="M5 12.5l4.2 4.2L19 7.5"/></svg><span id="clrl">Mark as cleared</span></button>')
+    '<path d="M5 12.5l4.2 4.2L19 7.5"/></svg><span id="clrl">Mark as cleared</span><span class="stmp" aria-hidden="true">Clear</span></button>')
 ALLOWED = {'b', 'strong', 'i', 'em', 'a', 'span', 'br', 'code'}
 ALLOWED_ATTR = {'href', 'class', 'lang', 'title'}
 # HTMLParser consumes an unterminated "<tag" at EOF without a handler and clears rawdata.
@@ -235,8 +235,8 @@ def accent_vars(seed):
     while _contrast(_hex(L, C, H), '#1c1c1e') < 7: L += .01
     dk = _hex(L, min(C, .14), H)
     on = _hex(.17, .03, H); fill = _hex(.70, C, H)
-    return {'light': {'blue': lt, 'fill': lt, 'focus': lt, 'on-blue': '#fff', 'mark': _hex(.95, .035, H), 'sel': _hex(.87, .07, H), 'ac-soft': _hex(.93, .05, H), 'ac-hi': dk},
-            'dark': {'blue': dk, 'fill': fill, 'focus': dk, 'on-blue': on, 'mark': _hex(.30, .06, H), 'sel': _hex(.38, .09, H), 'ac-soft': _hex(.27, .06, H), 'ac-hi': dk}}
+    return {'light': {'blue': lt, 'fill': lt, 'focus': lt, 'on-blue': '#fff', 'mark': _hex(.95, .035, H), 'sel': _hex(.87, .07, H), 'ac-soft': _hex(.93, .05, H), 'ac-hi': dk, 'ac-lo': lt},
+            'dark': {'blue': dk, 'fill': fill, 'focus': dk, 'on-blue': on, 'mark': _hex(.30, .06, H), 'sel': _hex(.38, .09, H), 'ac-soft': _hex(.27, .06, H), 'ac-hi': dk, 'ac-lo': lt}}
 def accent_css(seed):
     v = accent_vars(seed)
     decl = lambda t: ';'.join(f'--{k}:{x}' for k, x in v[t].items())

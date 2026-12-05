@@ -135,3 +135,5 @@ const ok=!!dt&&!isNaN(dt);h3.textContent=ok?dt.toLocaleDateString(GG.lang==='th'
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('input[data-k]'))u()});
 const b=document.getElementById('clr');if(b)new MutationObserver(u).observe(b,{attributes:true,attributeFilter:['aria-pressed']});
 addEventListener('storage',e=>{if(!e.key||e.key==='gg-cleared')u()});u()})();
+/* CLEAR stamp lands with a thunk when the reader marks the game cleared. */
+(()=>{const b=document.getElementById('clr');if(!b)return;b.addEventListener('click',()=>{requestAnimationFrame(()=>{if(b.getAttribute('aria-pressed')!=='true')return;b.classList.remove('thunk');void b.offsetWidth;b.classList.add('thunk')})});b.addEventListener('animationend',()=>b.classList.remove('thunk'))})();

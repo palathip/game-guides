@@ -33,6 +33,7 @@ You only write data.json. Layout, CSS, JS, walkthrough boxes, checklist, search 
 | `hero_alt` | string | | คำอธิบายภาพ hero |
 | `worldMap` | object | | แผนที่โลกคลิกได้ (ดูหัวข้อ worldMap) |
 | `unlocks` | unlock[] | | ability/กุญแจ/อีเวนต์ที่เปิดทาง (ดูหัวข้อ worldMap) |
+| `chapter_mode` | `"verse"`\|`"stage"` | | default `verse` · `stage` = เกมแบบด่าน (stage-based): ไม่มีคำว่า Verse ในกล่องเริ่มบท, `verses` ไม่บังคับ, ข้อความ UI ตั้งต้นเปลี่ยนเป็น «เลือกด่าน / เริ่มด่าน / จบด่าน» (ยัง override ด้วย `ui` ได้) · ใช้แทนการแก้ขัดด้วย `ui.no_verses` |
 
 ## types
 ```json
@@ -47,13 +48,15 @@ You only write data.json. Layout, CSS, JS, walkthrough boxes, checklist, search 
 | `kind` | `"chapter"` ✔ | |
 | `title` | string ✔ | เช่น `Chapter 1 – Scrambling for Answers` (ส่วนหลัง ` – ` จะโชว์ใต้ปุ่มใน picker) |
 | `open` | bool | default true |
-| `verses` | int ✔ | จำนวน Verse (0 = "ไม่มี Verse") |
+| `verses` | int ✔ | จำนวน Verse (0 = "ไม่มี Verse") · ไม่บังคับและไม่แสดงเมื่อ root `chapter_mode` = `"stage"` |
 | `enemies` | string[] | ชื่อศัตรู/บอส → กล่องขอบชมพูท้าย Walkthrough |
 | `items` | item[] ✔ | ของสะสมเรียงตามเส้นทาง (ว่าง `[]` ได้) |
 | `tips` | inline-HTML[] | ทิปบอส/การสู้ |
 | `sources` | `{label,url}`[] | ลิงก์แหล่งท้ายบท |
 | `flow` | bool | default true · `false` = ซ่อนไดอะแกรม Walkthrough แนวนอน (หัวข้อ, legend, กล่อง) ของบทนี้ เช็กลิสต์/ทิปยังอยู่ |
 | `blocks` | block[] | เนื้อหาเพิ่ม (แบบเดียวกับ page) แสดงต่อจากแมพ ก่อน Walkthrough · checklist ในนี้นับรวมในสรุป |
+| `maps` | map[] | ภาพประกอบ/แผนที่ของบท แสดงใต้หัวบท ก่อน `blocks` (ดูหัวข้อ maps) |
+| `routes` | string[] | ชื่อเส้นทางที่บทนี้อยู่ เช่น `["Spare Dyson"]` → ชิปสีใต้หัวบท + ปุ่มกรองเส้นทางในเมนู «เลือกบท» (บทที่ไม่มี `routes` = ทุกเส้นทาง แสดงเสมอ) · ใช้กับ page ได้ด้วย · ชื่อห้ามมี `\|` |
 
 ### item (ใช้ทั้งใน chapter.items และ block checklist)
 | field | type | |
@@ -80,12 +83,22 @@ You only write data.json. Layout, CSS, JS, walkthrough boxes, checklist, search 
 | `{"list": ["inline HTML", ...]}` | bullet list |
 | `{"olist": ["inline HTML", ...]}` | ลิสต์ตัวเลข 1. 2. 3. (เหมาะกับขั้นตอน/เส้นทาง) |
 | `{"table": {"head": ["A","B"], "rows": [["a","b"]]}}` | ตาราง (plain text, จำนวนช่องต้องเท่า head) |
+| `{"table": {"head": […], "rows": […], "keys": ["ach-1", …]}}` | ตารางติ๊กได้ เช่นรายการ Achievement: `keys` หนึ่งค่าต่อแถว (กฎเดียวกับ `key` ของเช็กลิสต์ ห้ามซ้ำ ห้ามเปลี่ยน) → ช่องติ๊กคอลัมน์แรก จำในเบราว์เซอร์ + ซิงก์ Gist และนับในแถบความคืบหน้า (ไม่นับใน `totals`) |
+| `{"boss": {"name": "…", "phases": [{"label": "เฟส 1", "moves": ["inline HTML"], "steps": ["inline HTML"]}], "note": "inline HTML"}}` | การ์ดบอสขอบชมพู: แต่ละเฟสมีหัวข้อ, ท่าโจมตี (bullet) และวิธีรับมือ (ลำดับ 1. 2. 3.) · `label`/`moves`/`steps`/`note` ไม่บังคับ |
+| `{"branch": {"choices": [{"at": "s8", "options": [{"label": "…", "result": "…", "locked_until": "…"}]}], "routes": [{"name": "…", "sections": ["s1", "a9"]}]}}` | ผังทางเลือก/เส้นทาง: `at` = section id (เป็นชิปลิงก์) หรือข้อความ · `result` ที่ตรงกับชื่อเส้นทางจะเป็นชิปสีเดียวกัน · `locked_until` = ป้าย 🔒 «ปลดล็อกหลัง …» · `routes[].sections` = section id เรียงตามลำดับเล่น → ชิปลิงก์ด่านต่อกันด้วยลูกศร (build ตรวจว่า id มีจริง) |
+| `{"endings": [{"name": "…", "how": "inline HTML", "text": "inline HTML"}]}` | รายการฉากจบ: `name` + เงื่อนไข `how` แสดงตลอด, `text` เบลอไว้ กดปุ่มทีละแถวเพื่อเปิด/ปิดสปอยล์ |
 | `{"checklist": [item, ...]}` | เช็กลิสต์ติ๊กได้ (นับรวมในสรุป) |
 | `{"totals": true}` | สรุปจำนวนของสะสมทุกประเภท (คำนวณให้อัตโนมัติ) |
 | `{"unlocks": true}` | ตาราง unlocks จาก root `unlocks` (ได้ที่ไหน ลิงก์ไปพื้นที่ เปิดพื้นที่ไหน) · ชิปเงื่อนไขในหัวพื้นที่จะลิงก์มาที่แถวนี้ |
 | `{"file": {"href": "manual.pdf", "label": "คู่มือ PDF"}}` | ลิงก์ไฟล์ PDF ที่อยู่โฟลเดอร์เดียวกับ data.json ชื่อไฟล์เท่านั้น ห้ามมีพาธ |
 
 หน้า `kind: "page"` ใส่ `"gallery": true` ได้ รูปใน `maps` จะเรียงเป็นการ์ด เพิ่มจอยรุ่นใหม่: ดูหัวข้อ Controller Guide ใน `README.md`
+
+## maps (chapter และ page)
+`"maps": [{"file": "img/s1.webp", "caption": "…", "credit": "…", "callouts": [{"n": 1, "x": 12.5, "y": 60, "text": "ลังกระสุน"}]}]`
+- `file` = พาธสัมพัทธ์ในโฟลเดอร์เกม (webp/jpg/png, แนะนำไม่เกิน ~300 KB) · `caption` ข้อความใต้ภาพ · `credit` เครดิตภาพ (ตัวเล็ก)
+- `callouts` (ไม่บังคับ): หมุดตัวเลขบนภาพ `x`/`y` เป็น % ของความกว้าง/สูงของภาพ (0–100, จุดกึ่งกลางหมุด) · `n` ควรตรงกับเลขขั้นตอนใน `olist` ของบท · `text` → รายการคำอธิบายใต้ภาพ · เหมาะกับเกม side-scroller ที่ไม่มีแผนที่ให้ปักหมุด
+- ฟีเจอร์เสริมทั้งหมดในหัวข้อนี้และ block `boss`/`branch`/`endings`/ตารางติ๊กได้/`routes` ใช้ CSS/JS จาก `template/blocks.*` ซึ่งถูกฝังเฉพาะเกมที่ใช้
 
 ## worldMap / unlocks / area (ไม่บังคับ สำหรับเกมแนว metroidvania)
 - `worldMap`: `{image, width, height, source{label,url}, labelStyle{fontSizePctOfWidth, fontFamily, fontWeight}, areas:[{id, name, no, polygons:[[[x,y],…]], hotspot{x,y,w,h}, label{text,x,y,anchor,box{x,y,w,h},leader:[[x1,y1],[x2,y2]]}, labelColor}]}` — ทุกพิกัดเป็น % ของรูป · `id` ต้องตรงกับ section · ไม่มี polygons ใช้ hotspot แทน · ถ้า section ไหนมี `maps` เป็นรูปเดียวกับ `image` แผนที่คลิกได้จะแทนรูปนั้น (ไม่งั้นขึ้นบนสุดของ intro)

@@ -96,3 +96,22 @@ $('syf').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value!=='save
 $('syx').onclick=()=>{try{localStorage.removeItem(CF)}catch(e){}clearTimeout(t);say('');dlg.close()}}
 enqueue(()=>pull())})();
 GGState.bindThemeSwitch(document.getElementById('thm'));
+/* Phones: wide or wordy tables read as stacked rows (CSS under 640px).
+   Picks tables with >=4 columns, or 3 columns whose non-key cells average >32 chars.
+   Tables sharing the same header text are judged together so one page stays consistent.
+   Each cell gets data-label from its column header; ARIA roles keep table semantics
+   once CSS changes display. Search's .hide on rows still applies. */
+(()=>{const ts=[],grp=new Map();
+for(const t of document.querySelectorAll('main table')){const rows=[...t.rows];if(rows.length<2)continue;
+const head=[...rows[0].cells];if(!head.length||head.some(c=>c.tagName!=='TH'))continue;
+const key=head.map(c=>c.textContent.trim()).join('|'),g=grp.get(key)||{s:0,n:0};
+rows.slice(1).forEach(r=>[...r.cells].slice(1).forEach(c=>{g.s+=c.textContent.trim().length;g.n++}));grp.set(key,g);ts.push([t,rows,head,key])}
+for(const [t,rows,head,key] of ts){const n=head.length,g=grp.get(key),avg=g.n?g.s/g.n:0;if(!(n>=4||(n===3&&avg>32)))continue;
+const body=rows.slice(1);
+t.classList.add('tc');if(t.classList.contains('tck'))t.classList.add('tcx');t.setAttribute('role','table');
+rows.forEach(r=>r.setAttribute('role','row'));head.forEach(c=>c.setAttribute('role','columnheader'));
+body.forEach(r=>[...r.cells].forEach((c,i)=>{c.setAttribute('role','cell');const l=head[i]&&head[i].textContent.trim();if(l)c.dataset.label=l}))}})();
+/* Back-to-top: appears after two screens of scroll; returns focus to the picker. */
+(()=>{const b=document.getElementById('totop');if(!b)return;let tk=0;
+const upd=()=>{tk=0;b.classList.toggle('on',scrollY>innerHeight*2)};addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});upd();
+b.addEventListener('click',()=>{const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;scrollTo({top:0,behavior:rm?'auto':'smooth'});const p=document.getElementById('pkb');if(p)p.focus({preventScroll:true})})})();

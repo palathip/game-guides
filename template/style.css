@@ -334,3 +334,32 @@ header.sq .qb .qx{display:block}
 }
 @media (max-width:640px){#q::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}}
 @media (max-width:374px){#pkb .pkc{display:none}#prog{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}}
+
+/* Stacked tables on phones (class .tc set by app.js). Header row is visually
+   hidden; each cell shows its column label in a left gutter. First cell = title. */
+@media (max-width:640px){
+ .tw:has(table.tc){overflow:visible}
+ table.tc,table.tc tbody{display:block;width:100%}
+ table.tc tr:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ table.tc tr:not(:first-child):not(.hide){display:block;padding:14px 0;border-bottom:1px solid var(--hair)}
+ table.tc tr:last-child{border-bottom:0}
+ table.tc td{position:relative;display:block;border:0;padding:3px 0 3px calc(32% + 12px);overflow-wrap:anywhere}
+ table.tc td::before{content:attr(data-label);position:absolute;left:0;top:3px;width:32%;font:600 13px/1.85 var(--sans);color:var(--ink48);overflow-wrap:anywhere}
+ table.tc td:first-child{padding:0 0 6px;font-weight:600;font-size:17px;color:var(--ink)}
+ table.tc td:first-child::before{content:none}
+ /* Checklist tables: checkbox gutter, name as title. */
+ table.tcx tr:not(:first-child):not(.hide){display:grid;grid-template-columns:32px 1fr;align-items:start}
+ table.tcx td{grid-column:2}
+ table.tcx td:first-child{grid-column:1;grid-row:1 / span 9;padding:3px 0 0}
+ table.tcx td:nth-child(2){padding:0 0 6px;font-weight:600;font-size:17px;color:var(--ink)}
+ table.tcx td:nth-child(2)::before{content:none}
+ table.tc tr:has(input:checked) td:not(:first-child){opacity:.55}
+}
+/* Back to top */
+.totop{position:fixed;z-index:15;inset-inline-end:max(16px,calc((100% - 1180px)/2));bottom:max(16px,calc(env(safe-area-inset-bottom) + 12px));width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--hair);border-radius:50%;background:var(--canvas);color:var(--ink);box-shadow:0 6px 20px -6px rgba(0,0,0,.35);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .25s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .35s}
+.totop.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s}
+.totop:hover{background:var(--soft)}
+.totop:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.totop,.totop.on{transition:none;transform:none}}
+@media print{.totop{display:none}}
+@media (max-width:640px){main{padding-bottom:72px}}

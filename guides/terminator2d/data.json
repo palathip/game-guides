@@ -3252,6 +3252,9 @@
      ]
     },
     {
+     "sources_index": true
+    },
+    {
      "p": "ภาพในคู่มือมาจาก AdventureGamers (ภาพเกมโดย Finley Collins / Reef Entertainment) และภาพทางการบน Steam ของ Bitmap Bureau / Reef Entertainment รายละเอียดแหล่งของแต่ละภาพอยู่ในไฟล์ img/SOURCES.json",
      "class": "src"
     }

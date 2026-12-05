@@ -488,6 +488,12 @@ def hud_title(title, ui):
     over = f"{ui['ch_over']} {pre}" if pre.isdigit() else pre
     return f'<span class="ov">{E(over)}</span>{E(m.group(2))}'
 
+def hero_heading(h):
+    """Hero <h1>: show only the game's name. "Name – คู่มือ…" keeps the guide-type tail for
+    screen readers (visually hidden), because on the hero it read as part of the game's title."""
+    name, sep, tail = h.partition(' – ')
+    return E(name) + (f'<span class="sr"> – {E(tail)}</span>' if sep else '')
+
 def render(d, base=ROOT):
     stage = d.get('chapter_mode') == 'stage'
     ui = {**UI, **(STAGE_UI if stage else {}), **d.get('ui', {})}; T = d['types']
@@ -656,7 +662,7 @@ def render(d, base=ROOT):
     css = (TPL / 'style.css').read_text(encoding='utf-8') + ((TPL / 'map.css').read_text(encoding='utf-8') if feat else '') + ((TPL / 'blocks.css').read_text(encoding='utf-8') if ext else '')
     css = css.replace('url("fonts/', 'url("../../template/fonts/')
     if d.get('accent'): css += accent_css(d['accent'])
-    rep = {'lang': E(d.get('lang', 'th')), 'title': E(d['title']), 'heading': E(d['heading']), 'slug': E(d.get('game', '')), 'hero': hero, 'picker': picker,
+    rep = {'lang': E(d.get('lang', 'th')), 'title': E(d['title']), 'heading': hero_heading(d['heading']), 'slug': E(d.get('game', '')), 'hero': hero, 'picker': picker,
            'intro': blocks(d.get('intro', []), True).replace('{{TOTALS}}', totals), 'sections': '\n'.join(secs).replace('{{TOTALS}}', totals),
            'footer': E(d.get('footer', '')), 'config': cfg, 'csp': csp,
            'css': css, 'js': js,

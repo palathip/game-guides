@@ -12,7 +12,7 @@ TPL = ROOT / 'template'
 E = lambda s: html.escape(str(s), quote=True)
 LIMIT = 500 * 1024
 UI = {  # default Thai UI labels; override any via data["ui"]
-    'ch_over': 'Chapter', 'toc': 'สารบัญ', 'pick': 'เลือกบท', 'goto': 'ไปที่บท', 'to_start': '↑ เริ่มต้น', 'close': 'ปิด', 'to_top': 'กลับขึ้นบนสุด',
+    'ch_over': 'Chapter', 'toc': 'สารบัญ', 'pick': 'เลือกบท', 'goto': 'ไปที่บท', 'to_start': 'เริ่มต้น', 'close': 'ปิด', 'to_top': 'กลับขึ้นบนสุด',
     'search': 'ค้นหา', 'search_placeholder': 'ค้นหา…', 'empty': 'ไม่พบผลลัพธ์ ลองค้นด้วยคำอื่น',
     'collected': 'เก็บแล้ว', 'unit': 'ชิ้น', 'walkthrough': '🗺️ Walkthrough', 'checklist': 'เช็กลิสต์ของสะสม',
     'tips': 'ทิปบอส/การสู้', 'sources': 'แหล่งข้อมูล:', 'no_items_summary': 'ไม่มีของสะสมในแหล่งข้อมูล',
@@ -490,6 +490,7 @@ def hud_title(title, ui):
 def render(d, base=ROOT):
     stage = d.get('chapter_mode') == 'stage'
     ui = {**UI, **(STAGE_UI if stage else {}), **d.get('ui', {})}; T = d['types']
+    ui['to_start'] = ui['to_start'].lstrip('↑ ').strip() or UI['to_start']  # the button draws its own icon
     link = d.get('images') == 'files'; feat = has_feat(d); ext = has_ext(d)
     d = {**d, 'sections_by_id': {s['id']: s for s in d['sections']}}
     area_head, unlocks_tbl, world = map_parts(d, ui, base, link) if feat else (None, None, None)

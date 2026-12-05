@@ -57,12 +57,12 @@ const targets=links.map(a=>document.getElementById(a.dataset.s)).filter(Boolean)
 const mark=id=>{links.forEach(a=>a.setAttribute('aria-current',a.dataset.s===id?'true':'false'));cur.textContent=id&&id!=='intro'?'· '+short[id]:''};
 let tk=0;const upd=()=>{tk=0;const y=document.querySelector('header').getBoundingClientRect().bottom+12;let id='intro',best=-1e9;for(const t of targets){const tp=t.getBoundingClientRect().top;if(tp<=y&&tp>best&&!t.classList.contains('hide')){best=tp;id=t.id}}mark(id)};
 addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});upd();})();
-/* Picker rows show each section's checklist progress: "n/m", or accent + check when full.
-   The count is added to the link's accessible name, which aria-label otherwise fixes to the title. */
+/* Picker tiles show each section's checklist progress as a thin bar; a full section is "cleared"
+   (.won: accent tile + check). The count is added to the accessible name, which aria-label otherwise fixes. */
 (()=>{const p=document.getElementById('pk');if(!p)return;const rows=[];
-p.querySelectorAll('a[data-s]').forEach(a=>{const d=document.getElementById(a.dataset.s);const bx=d?[...d.querySelectorAll('input[data-k]')]:[];if(!bx.length)return;const i=document.createElement('i');i.className='pc';i.setAttribute('aria-hidden','true');a.append(i);rows.push([a,bx,i,a.getAttribute('aria-label')||''])});
-if(!rows.length)return;const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
-const u=()=>{for(const[a,bx,i,t]of rows){const n=bx.filter(x=>x.checked).length,m=bx.length,full=n===m;i.textContent=n+'/'+m;if(full)i.insertAdjacentHTML('beforeend',ck);i.classList.toggle('full',full);a.setAttribute('aria-label',t+' · '+GG.ui.collected+' '+n+'/'+m)}};
+p.querySelectorAll('.grid a[data-s]').forEach(a=>{const d=document.getElementById(a.dataset.s);const bx=d?[...d.querySelectorAll('input[data-k]')]:[];if(!bx.length)return;const i=document.createElement('i');i.className='pc';i.setAttribute('aria-hidden','true');i.innerHTML='<s></s><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';a.append(i);rows.push([a,bx,i.firstChild,a.getAttribute('aria-label')||''])});
+if(!rows.length)return;
+const u=()=>{for(const[a,bx,bar,t]of rows){const n=bx.filter(x=>x.checked).length,m=bx.length;bar.style.width=(n/m*100).toFixed(1)+'%';a.classList.toggle('won',n===m);const l=t+' · '+GG.ui.collected+' '+n+'/'+m;a.setAttribute('aria-label',l);a.title=l}};
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('input[data-k]'))u()});u()})();
 /* Optional checklist sync via one secret GitHub Gist (checklist.json).
    Checklist arrays stay under each game slug. Cleared dates live in _cleared

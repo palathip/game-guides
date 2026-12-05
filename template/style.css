@@ -460,11 +460,10 @@ main>details:nth-of-type(odd) .note{background:var(--canvas)}
 @media (forced-colors:active){.top .slot::after{display:none}.top .slot{border:1px solid CanvasText}}
 
 /* ---- Catalog cards: original card + HUD details (maintainer chose option B) ----
-   Overline (platforms · checklist size) in the card's accent; a full-width progress bar
-   with n/m replaces the platform icons in the footer. The Cleared badge on the cover is
+   Overline (checklist size) in the card's accent; footer = platform icons, a progress bar
+   filling the remaining width, and n/m. The Cleared badge on the cover is
    unchanged: it comes from Mark as cleared, not from the checklist. */
 .home .cb .ov{display:block;font:700 12px/1.4 var(--sans);text-transform:uppercase;color:var(--blue);margin:0 0 2px}
-.home .cards a:has(.cb .ov) .pf{display:none}
 .home .cards a:has(.cb .ov) .pg{flex:1}
 .home .cards a:has(.cb .ov) .pgb{display:block;flex:1;width:auto}
 

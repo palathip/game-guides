@@ -242,7 +242,7 @@ figure.map{margin:24px 0}figure.map img{display:block;max-width:100%;height:auto
 @media (min-width:720px){.home .cards{grid-template-columns:1fr 1fr}.home .tb{gap:16px}}
 @media (min-width:1080px){.home .cards{grid-template-columns:1fr 1fr 1fr}}
 @media (hover:none){.home .kh{display:none}.home .find{padding-inline-end:20px}}
-@media (max-width:640px){.home{padding:24px 20px 64px}.home h1{font-size:32px;line-height:1.3}.home .lead{margin-bottom:24px}.home .tb{margin-bottom:24px}.home .fr{flex-direction:column;align-items:stretch}.home .chips{max-width:none;margin:0 -20px;padding:2px 20px;scroll-padding-inline:20px}.home .recent ul{grid-template-columns:1fr}.home .cards{gap:16px}}
+@media (max-width:640px){.home{padding:24px 20px 64px}.home h1{font-size:32px;line-height:1.3}.home .lead{margin-bottom:24px}.home .tb{margin-bottom:24px}.home .fr{flex-direction:column;align-items:stretch}.home .recent ul{grid-template-columns:1fr}.home .cards{gap:16px}}
 @media (prefers-reduced-motion:reduce){.top .back,.home .cards a,.home .cv img,.home .find,.home .chips button,#pbar i,#pkb,.grid a,summary::before{transition:none}.home .cards a:hover .cv img{transform:none}.top .back:active,.home .cards a:active,#pkb:active,.grid a:active{transform:none}}
 
 /* Theme switch: 64×44 hit area, 52×32 pill track, knob slides on transform only. */
@@ -300,3 +300,37 @@ body[data-kind="reference"] :is(#prog,#pbar,#syb){display:none}
 @media (min-width:800px){.shots{grid-template-columns:1fr 1fr}.shots figure.map:last-child:nth-child(odd){grid-column:1 / -1}}
 .shots figure.map{margin:0}
 .shots figure.map img{background:#0c0c0e}
+
+/* Guide header on phones: one 56px row [picker | progress | search | sync | theme].
+   Search opens below via #qb; #pbar becomes a hairline on the header's bottom edge.
+   Desktop (>640px) keeps the inline layout; #qb is hidden there. */
+.qb{display:none;flex:none;width:44px;height:44px;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer}
+.qb:hover{background:var(--soft)}
+.qb .qx,header.sq .qb .qi{display:none}
+header.sq .qb .qx{display:block}
+@media (max-width:640px){
+ header:not(.hbar){flex-wrap:wrap;gap:4px;min-height:56px;padding:6px 12px}
+ header:not(.hbar)>.sitenav{display:none}
+ header:not(.hbar)>nav{order:1;flex:1 1 0;min-width:0}
+ header:not(.hbar) .pkw{display:flex;min-width:0}
+ #pkb{max-width:100%;min-width:0;overflow:hidden;white-space:nowrap}
+ #pkb .pkc{min-width:0;flex:0 1 auto}
+ .hd{display:contents}
+ #prog{order:2;flex:none;padding:0 4px;font-size:13px;color:var(--ink80);white-space:nowrap}
+ #prog .pgl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .tools{order:3;margin-inline-start:0;gap:0}
+ .qb{display:inline-flex}
+ #q{order:4;display:none;flex:1 1 100%;margin:4px 0 2px}
+ header.sq #q{display:block}
+ #pbar{display:block;position:absolute;left:0;right:0;bottom:-1px;max-width:none;height:2px;border-radius:0;background:transparent}
+ .thm{width:56px}
+ main>details{padding:32px 20px}
+ main>details:not([open]){padding-block:20px}
+ summary h2{font-size:26px}
+ .cnt{align-self:center}
+ /* Catalog chips wrap instead of clipping off-screen. */
+ .home .chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+ .home .chips button{min-height:44px;padding:0 14px}
+}
+@media (max-width:640px){#q::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}}
+@media (max-width:374px){#pkb .pkc{display:none}#prog{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}}

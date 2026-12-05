@@ -28,7 +28,7 @@ class ControllerGuideTests(unittest.TestCase):
         self.assertIn('aria-current="page">Game Guides', home)
         self.assertIn('href="guides/bayonetta3/Bayonetta3_Guide_TH.html"', home)
         self.assertIn('href="guides/totk/ZeldaTOTK_Guide_TH.html"', home)
-        self.assertEqual(home.count('class="bdg"'), 6)
+        self.assertEqual(home.count('class="bdg"'), 7)
         self.assertIn('href="../index.html">Game Guides', cat)
         self.assertIn('aria-current="page">Controller Guide', cat)
         self.assertIn('href="wgp18/WGP18_Guide_TH.html"', cat)

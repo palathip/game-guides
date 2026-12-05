@@ -389,6 +389,10 @@ def block_check(b, w, errs, items, keys=None):
         t = b['table']
         for r in t.get('rows', []):
             if len(r) != len(t.get('head', [])): errs.append(f'{w}: row has {len(r)} cells, head has {len(t.get("head", []))}')
+        if 'bare' in t:  # optional: head columns (0-based) whose label is not repeated on phones
+            bb = t['bare']
+            if not isinstance(bb, list) or not all(isinstance(x, int) and not isinstance(x, bool) and 0 < x < len(t.get('head', [])) for x in bb):
+                errs.append(f'{w}: table.bare must be a list of column indexes (1 to {len(t.get("head", [])) - 1})')
         if 'keys' in t:  # optional tick column: one checklist key per row (same rules as item keys)
             tk = t['keys']
             if not isinstance(tk, list) or len(tk) != len(t.get('rows', [])) or not all(isinstance(x, str) and x for x in tk):
@@ -523,10 +527,12 @@ def render(d, base=ROOT):
         for it in lst:
             if 'type' in it: counts[it['type']] = counts.get(it['type'], 0) + 1
     def tbl(t):
+        bare = set(t.get('bare', []))
+        th = lambda i, h: f'<th class="nl">{E(h)}</th>' if i in bare else f'<th>{E(h)}</th>'
         if 'keys' in t:  # tick column: same localStorage/Gist keys as checklist items
-            return ('<div class="tw"><table class="tck"><tr>' + f'<th><span class="sr">{E(ui["done"])}</span></th>' + ''.join(f'<th>{E(h)}</th>' for h in t['head']) + '</tr>'
+            return ('<div class="tw"><table class="tck"><tr>' + f'<th><span class="sr">{E(ui["done"])}</span></th>' + ''.join(th(i, h) for i, h in enumerate(t['head'])) + '</tr>'
                     + ''.join(f'<tr><td><input type="checkbox" data-k="{E(k)}" aria-label="{E(r[0] if r else k)}"></td>' + ''.join(f'<td>{E(c)}</td>' for c in r) + '</tr>' for k, r in zip(t['keys'], t['rows'])) + '</table></div>')
-        return '<div class="tw"><table><tr>' + ''.join(f'<th>{E(h)}</th>' for h in t['head']) + '</tr>' + ''.join('<tr>' + ''.join(f'<td>{E(c)}</td>' for c in r) + '</tr>' for r in t['rows']) + '</table></div>'
+        return '<div class="tw"><table><tr>' + ''.join(th(i, h) for i, h in enumerate(t['head'])) + '</tr>' + ''.join('<tr>' + ''.join(f'<td>{E(c)}</td>' for c in r) + '</tr>' for r in t['rows']) + '</table></div>'
     # route chips (section "routes" + branch block). Colors follow first appearance.
     rcol = {}
     for r in [r for s in d['sections'] for r in s.get('routes', [])] + [r.get('name') for b in all_blocks(d) if 'branch' in b for r in b['branch'].get('routes', [])]:

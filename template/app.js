@@ -120,7 +120,7 @@ for(const [t,rows,head,key] of ts){const n=head.length,g=grp.get(key),avg=g.n?g.
 const body=rows.slice(1);
 t.classList.add('tc');if(t.classList.contains('tck'))t.classList.add('tcx');t.setAttribute('role','table');
 rows.forEach(r=>r.setAttribute('role','row'));head.forEach(c=>c.setAttribute('role','columnheader'));
-body.forEach(r=>[...r.cells].forEach((c,i)=>{c.setAttribute('role','cell');const l=head[i]&&head[i].textContent.trim();if(l)c.dataset.label=l}))}})();
+body.forEach(r=>[...r.cells].forEach((c,i)=>{c.setAttribute('role','cell');const l=head[i]&&!head[i].classList.contains('nl')&&head[i].textContent.trim();if(l)c.dataset.label=l}))}})();
 /* Back-to-top: appears after two screens of scroll; returns focus to the picker. */
 (()=>{const b=document.getElementById('totop');if(!b)return;let tk=0;
 const upd=()=>{tk=0;b.classList.toggle('on',scrollY>innerHeight*2)};addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});upd();

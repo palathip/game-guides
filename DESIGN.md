@@ -151,7 +151,7 @@ A save point is where a player stops for a few seconds, checks how far they have
 
 The incumbent surface is quiet and Apple-like: white and parchment bands, one blue for actions, a single Thai sans at generous line height, pill controls large enough for a thumb, flat panels with hairline edges. Key art carries the colour and the excitement; the interface stays calm around it so text over a busy game screen remains readable. Light and dark themes are first-class and switch from the system or a manual toggle.
 
-**Confirmed direction, not yet built.** The maintainer wants the interface to feel more like a game than it does today, in three specific ways: (1) each game guide takes an accent colour from its own key art instead of the site-wide blue; (2) headings, frames and menus borrow from game UI; (3) presses and ticks answer with short feedback motion. The exact form of (2) has not been chosen; work that implements it must propose options to the maintainer rather than pick one. Until then, the incumbent rules below stay in force.
+**Game-like direction (confirmed by the maintainer).** The interface should feel more like a game in three ways: (1) each game guide takes an accent colour from its own key art instead of the site-wide blue (built: `data.json` `accent`); (2) headings, frames and menus borrow from game UI (form not yet chosen: propose options to the maintainer, do not pick one); (3) presses and ticks answer with short feedback motion (built: press sink, tick pop, level-clear bump).
 
 **Key Characteristics:**
 - Calm chrome, loud key art: colour comes from cover and hero images and per-game type badges.
@@ -183,7 +183,9 @@ A neutral Apple-style gray scale with a single blue for action, plus a small set
 - **Type badges:** each guide defines its own collectible-type colours in `data.json` (`types.*.color`); badges always print dark ink on that colour.
 - **Cover fields:** each game has a two-stop gradient behind its key art (`.cv-<game>`), visible only while the image loads or if it fails.
 
-**The One Blue Rule.** Controller Blue marks what can be pressed or is currently selected. It is never decoration, never a background band, and never shares a screen with a second accent hue in the chrome.
+**The One Accent Rule.** Each page has exactly one accent: the game's own colour on a guide page, Controller Blue on catalogs and controller manuals. It marks what can be pressed, is selected, or shows progress; it is never decoration and never a background band. On the catalog, each card may carry its own game's accent in its progress bar and hover title.
+
+**The Solved Lightness Rule.** A game accent is a seed hue, not a final colour. `build.py` keeps its hue and chroma and solves lightness per theme (light text and fill at least 4.6:1 on Parchment; dark link text at least 7:1 on Parchment Dark; dark fill carries dark text at least 4.5:1). Never hand-pick the per-theme values.
 
 **The Art Carries Colour Rule.** Saturated colour on a page comes from key art, map imagery and type badges. Chrome stays neutral so content colour reads as meaning.
 
@@ -238,10 +240,11 @@ Two shapes do almost everything: the pill (9999px) for every pressable control, 
 ### Buttons
 Calm, thumb-sized and unmistakable.
 - **Shape:** pill, 44px minimum height (48px for the floating back-to-top).
-- **Primary:** Controller Blue fill with white text, 0 22px padding; used for the chapter picker and confirm actions.
+- **Primary:** accent fill (Controller Blue, or the game's accent) with white text, 0 22px padding; used for the chapter picker and confirm actions.
 - **Secondary:** Soft Fill with ink text; cancel, reset, "clear filters".
 - **Icon buttons:** 44px circles, transparent until hover (Soft Fill).
-- **Press:** primary and picker tiles scale to 0.95 on press; catalog cards to 0.985. Reduced motion removes the scale.
+- **Press:** primary and picker tiles scale to 0.95 on press; catalog cards to 0.985; icon buttons, chips and dialog buttons sink to 0.94. Reduced motion removes the scale.
+- **Tick:** checking an item pops the checkbox (1 → 1.32 → 1, 380ms) and flashes the row in the accent's soft tint (900ms). A section reaching its full count bumps its counter once ("level clear"). Animations play only in response to a change, never on load.
 
 ### Chips
 - **Filter chips** (catalog platform filter): white pill, hairline border, label plus a 16px platform glyph; selected state inverts to Ink fill with Canvas text and is exposed as `aria-pressed`. On phones the set wraps rather than scrolling off-screen.
@@ -278,6 +281,6 @@ The Save Point's own components. A 4px pill progress bar (Chip Gray track, Contr
 ### Don't:
 - **Don't** add shadows to surfaces at rest.
 - **Don't** put negative letter-spacing or line heights under 1.6 on Thai body text.
-- **Don't** introduce a second accent hue into the chrome until per-game accents are designed as a system.
+- **Don't** put two accents on one page, or set a guide's accent anywhere but `data.json` `accent`.
 - **Don't** use emoji or Unicode glyphs as interface icons; draw them as 1.75-stroke SVG. (Guide titles may keep their emoji as content.)
 - **Don't** rely on hover for anything essential; hover-only effects stay behind `@media (hover:hover)`.

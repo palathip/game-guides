@@ -31,6 +31,7 @@ You only write data.json. Layout, CSS, JS, walkthrough boxes, checklist, search 
 | `back_href` / `back_label` | string | | ลิงก์ปุ่มกลับ ค่าเริ่มต้น `../../index.html` และ «กลับไปคู่มือทั้งหมด» · `back_href` ต้องเป็นพาธ `.html` แบบสัมพัทธ์ |
 | `hero_fit` | `"cover"`\|`"contain"` | | default `cover` · `contain` โชว์ภาพสินค้าทั้งชิ้นบนพื้นเข้ม |
 | `hero_alt` | string | | คำอธิบายภาพ hero |
+| `accent` | `"#rrggbb"` | | สีประจำเกม หยิบจากภาพปก/key art · build ใช้แค่เฉดสีกับความสด แล้วคำนวณความสว่างให้อ่านออกทั้งธีมสว่างและมืดเอง (ลิงก์ ปุ่มหลัก แถบความคืบหน้า ช่องติ๊ก ไฮไลต์) · ไม่ใส่ = Controller Blue |
 | `worldMap` | object | | แผนที่โลกคลิกได้ (ดูหัวข้อ worldMap) |
 | `unlocks` | unlock[] | | ability/กุญแจ/อีเวนต์ที่เปิดทาง (ดูหัวข้อ worldMap) |
 | `chapter_mode` | `"verse"`\|`"stage"` | | default `verse` · `stage` = เกมแบบด่าน (stage-based): ไม่มีคำว่า Verse ในกล่องเริ่มบท, `verses` ไม่บังคับ, ข้อความ UI ตั้งต้นเปลี่ยนเป็น «เลือกด่าน / เริ่มด่าน / จบด่าน» (ยัง override ด้วย `ui` ได้) · ใช้แทนการแก้ขัดด้วย `ui.no_verses` |

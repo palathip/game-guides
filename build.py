@@ -193,6 +193,55 @@ def _site_root(v):
     if not isinstance(v, str) or '//' in v or ':' in v or '\\' in v: return False
     return re.fullmatch(r'(?:\./|\.\./)*', v) is not None
 
+# --- Per-game accent -------------------------------------------------------
+# data["accent"] is one seed colour taken from the game's key art. Only its hue
+# and chroma are kept; lightness is solved per theme so text and fills keep
+# WCAG contrast (>= 4.6 on light surfaces, >= 7 for dark-theme link text).
+def _lin(c):
+    c /= 255
+    return c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+def _gam(c): return 12.92 * c if c <= .0031308 else 1.055 * c ** (1 / 2.4) - .055
+def _oklch(h):
+    import math
+    r, g, b = (_lin(int(h[i:i + 2], 16)) for i in (1, 3, 5))
+    l = (.4122214708*r + .5363325363*g + .0514459929*b) ** (1/3)
+    m = (.2119034982*r + .6806995451*g + .1073969566*b) ** (1/3)
+    s = (.0883024619*r + .2817188376*g + .6299787005*b) ** (1/3)
+    A = 1.9779984951*l - 2.4285922050*m + .4505937099*s
+    B = .0259040371*l + .7827717662*m - .8086757660*s
+    return .2104542553*l + .7936177850*m - .0040720468*s, math.hypot(A, B), math.degrees(math.atan2(B, A)) % 360
+def _hex(L, C, H):
+    import math
+    while True:  # reduce chroma until the colour is inside sRGB
+        a, b = C * math.cos(math.radians(H)), C * math.sin(math.radians(H))
+        l, m, s = ((L + x*a + y*b) ** 3 for x, y in ((.3963377774, .2158037573), (-.1055613458, -.0638541728), (-.0894841775, -1.2914855480)))
+        rgb = (4.0767416621*l - 3.3077115913*m + .2309699292*s, -1.2684380046*l + 2.6097574011*m - .3413193965*s, -.0041960863*l - .7034186147*m + 1.7076147010*s)
+        if all(-1e-4 <= v <= 1 + 1e-4 for v in rgb) or C < .002:
+            return '#' + ''.join('%02x' % round(_gam(min(1, max(0, v))) * 255) for v in rgb)
+        C -= .002
+def _contrast(a, b):
+    y = lambda h: sum(w * _lin(int(h[i:i + 2], 16)) for w, i in ((.2126, 1), (.7152, 3), (.0722, 5)))
+    x, z = sorted((y(a), y(b)), reverse=True)
+    return (x + .05) / (z + .05)
+def accent_vars(seed):
+    """Seed hex -> {'light': {...}, 'dark': {...}} CSS custom properties."""
+    _, C0, H = _oklch(seed)
+    C = min(max(C0 * 1.3, .07), .19)
+    L = .62
+    while _contrast(_hex(L, C, H), '#f5f5f7') < 4.6: L -= .01
+    lt = _hex(L, C, H)
+    L = .70
+    while _contrast(_hex(L, C, H), '#1c1c1e') < 7: L += .01
+    dk = _hex(L, min(C, .14), H)
+    on = _hex(.17, .03, H); fill = _hex(.70, C, H)
+    return {'light': {'blue': lt, 'fill': lt, 'focus': lt, 'on-blue': '#fff', 'mark': _hex(.95, .035, H), 'sel': _hex(.87, .07, H), 'ac-soft': _hex(.93, .05, H)},
+            'dark': {'blue': dk, 'fill': fill, 'focus': dk, 'on-blue': on, 'mark': _hex(.30, .06, H), 'sel': _hex(.38, .09, H), 'ac-soft': _hex(.27, .06, H)}}
+def accent_css(seed):
+    v = accent_vars(seed)
+    decl = lambda t: ';'.join(f'--{k}:{x}' for k, x in v[t].items())
+    return (f'\n/* per-game accent */\n:root{{{decl("light")}}}html[data-theme="dark"]{{{decl("dark")}}}'
+            f'@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{{decl("dark")}}}}}\n')
+
 HEX = re.compile(r'#[0-9a-fA-F]{3,8}')
 def validate_map(d, ids):
     """Optional root worldMap / unlocks and chapter "area" (metroidvania guides). Ids must point at sections/unlocks."""
@@ -204,6 +253,7 @@ def validate_map(d, ids):
     if 'back_href' in d and not _rel_html(d['back_href']): errs.append('root: "back_href" must be a relative .html path')
     if 'back_label' in d and not isinstance(d['back_label'], str): errs.append('root: "back_label" must be a string')
     if 'hero_alt' in d and not isinstance(d['hero_alt'], str): errs.append('root: "hero_alt" must be a string')
+    if 'accent' in d and not (isinstance(d['accent'], str) and re.fullmatch(r'#[0-9a-fA-F]{6}', d['accent'])): errs.append('root: "accent" must be a #rrggbb colour')
     if 'site_root' in d and not _site_root(d['site_root']): errs.append('root: "site_root" must be a relative prefix such as ../../')
     if 'gallery' in d: errs.append('root: "gallery" belongs on a section, not the root')
     U = d.get('unlocks', [])
@@ -591,6 +641,7 @@ def render(d, base=ROOT):
     # Built guides inline that CSS at guides/<game>/, where the same files are two levels up.
     css = (TPL / 'style.css').read_text(encoding='utf-8') + ((TPL / 'map.css').read_text(encoding='utf-8') if feat else '') + ((TPL / 'blocks.css').read_text(encoding='utf-8') if ext else '')
     css = css.replace('url("fonts/', 'url("../../template/fonts/')
+    if d.get('accent'): css += accent_css(d['accent'])
     rep = {'lang': E(d.get('lang', 'th')), 'title': E(d['title']), 'heading': E(d['heading']), 'slug': E(d.get('game', '')), 'hero': hero, 'picker': picker,
            'intro': blocks(d.get('intro', []), True).replace('{{TOTALS}}', totals), 'sections': '\n'.join(secs).replace('{{TOTALS}}', totals),
            'footer': E(d.get('footer', '')), 'config': cfg, 'csp': csp,

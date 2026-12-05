@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T17:07:46+00:00",
+  "generatedAt": "2026-12-05T17:18:21+00:00",
   "title": "Design System: Game Guides",
   "extensions": {
     "colorMeta": {
@@ -562,7 +562,7 @@
   ],
   "narrative": {
     "northStar": "The Save Point",
-    "overview": "A save point is where a player stops for a few seconds, checks how far they have come, and goes back in. Every page in this system is built for that moment: a phone held beside the TV or handheld, one glance to find the next step or the missing item, one tap to tick it off, and back to the game. Progress is the heart of it: the checklist, the per-section counts, the progress bar and the Cleared badge are the product's own reward loop, and they get the clearest treatment on the page.\n\nThe incumbent surface is quiet and Apple-like: white and parchment bands, one blue for actions, a single Thai sans at generous line height, pill controls large enough for a thumb, flat panels with hairline edges. Key art carries the colour and the excitement; the interface stays calm around it so text over a busy game screen remains readable. Light and dark themes are first-class and switch from the system or a manual toggle.\n\n**Confirmed direction, not yet built.** The maintainer wants the interface to feel more like a game than it does today, in three specific ways: (1) each game guide takes an accent colour from its own key art instead of the site-wide blue; (2) headings, frames and menus borrow from game UI; (3) presses and ticks answer with short feedback motion. The exact form of (2) has not been chosen; work that implements it must propose options to the maintainer rather than pick one. Until then, the incumbent rules below stay in force.",
+    "overview": "A save point is where a player stops for a few seconds, checks how far they have come, and goes back in. Every page in this system is built for that moment: a phone held beside the TV or handheld, one glance to find the next step or the missing item, one tap to tick it off, and back to the game. Progress is the heart of it: the checklist, the per-section counts, the progress bar and the Cleared badge are the product's own reward loop, and they get the clearest treatment on the page.\n\nThe incumbent surface is quiet and Apple-like: white and parchment bands, one blue for actions, a single Thai sans at generous line height, pill controls large enough for a thumb, flat panels with hairline edges. Key art carries the colour and the excitement; the interface stays calm around it so text over a busy game screen remains readable. Light and dark themes are first-class and switch from the system or a manual toggle.\n\n**Game-like direction (confirmed by the maintainer).** The interface should feel more like a game in three ways: (1) each game guide takes an accent colour from its own key art instead of the site-wide blue (built: `data.json` `accent`); (2) headings, frames and menus borrow from game UI (form not yet chosen: propose options to the maintainer, do not pick one); (3) presses and ticks answer with short feedback motion (built: press sink, tick pop, level-clear bump).",
     "keyCharacteristics": [
       "Calm chrome, loud key art: colour comes from cover and hero images and per-game type badges.",
       "One action colour (Controller Blue) at a time; neutrals do the rest.",
@@ -572,8 +572,13 @@
     ],
     "rules": [
       {
-        "name": "The One Blue Rule",
-        "body": "Controller Blue marks what can be pressed or is currently selected. It is never decoration, never a background band, and never shares a screen with a second accent hue in the chrome.",
+        "name": "The One Accent Rule",
+        "body": "Each page has exactly one accent: the game's own colour on a guide page, Controller Blue on catalogs and controller manuals. It marks what can be pressed, is selected, or shows progress; it is never decoration and never a background band. On the catalog, each card may carry its own game's accent in its progress bar and hover title.",
+        "section": "colors"
+      },
+      {
+        "name": "The Solved Lightness Rule",
+        "body": "A game accent is a seed hue, not a final colour. `build.py` keeps its hue and chroma and solves lightness per theme (light text and fill at least 4.6:1 on Parchment; dark link text at least 7:1 on Parchment Dark; dark fill carries dark text at least 4.5:1). Never hand-pick the per-theme values.",
         "section": "colors"
       },
       {
@@ -608,7 +613,7 @@
     "donts": [
       "Don't add shadows to surfaces at rest.",
       "Don't put negative letter-spacing or line heights under 1.6 on Thai body text.",
-      "Don't introduce a second accent hue into the chrome until per-game accents are designed as a system.",
+      "Don't put two accents on one page, or set a guide's accent anywhere but `data.json` `accent`.",
       "Don't use emoji or Unicode glyphs as interface icons; draw them as 1.75-stroke SVG. (Guide titles may keep their emoji as content.)",
       "Don't rely on hover for anything essential; hover-only effects stay behind `@media (hover:hover)`."
     ]

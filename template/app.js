@@ -36,7 +36,10 @@ const setH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeigh
 const qb=document.getElementById('qb');const qOpen=on=>{hdr.classList.toggle('sq',on);qb.setAttribute('aria-expanded',on?'true':'false');if(on)q.focus();else if(q.value){q.value='';q.oninput({target:q})}};
 if(qb)qb.addEventListener('click',()=>qOpen(!hdr.classList.contains('sq')));
 const secs=[...document.querySelectorAll('main details')];const open0=new Map(secs.map(d=>[d,d.open]));
-secs.forEach(d=>{const c=d.querySelector('.cnt');const b=[...d.querySelectorAll('input[data-k]')];if(!c||!b.length)return;const u=()=>{const n=b.filter(x=>x.checked).length;c.textContent=n+'/'+b.length+' '+GG.ui.unit;c.classList.toggle('done',n===b.length)};b.forEach(x=>x.addEventListener('change',u));u()});
+secs.forEach(d=>{const c=d.querySelector('.cnt');const b=[...d.querySelectorAll('input[data-k]')];if(!c||!b.length)return;let was=null;const u=()=>{const n=b.filter(x=>x.checked).length,full=n===b.length;c.textContent=n+'/'+b.length+' '+GG.ui.unit;c.classList.toggle('done',full);if(was===false&&full){c.classList.remove('lvl');void c.offsetWidth;c.classList.add('lvl')}was=full};b.forEach(x=>x.addEventListener('change',u));u()});
+/* Tick feedback: replay the pop on the row that was just checked. */
+document.querySelectorAll('.ck input[data-k]').forEach(x=>x.addEventListener('change',()=>{const li=x.closest('li');if(!li||!x.checked)return;li.classList.remove('tick');void li.offsetWidth;li.classList.add('tick')}));
+document.addEventListener('animationend',e=>{const t=e.target;if(e.animationName==='gg-row')t.classList.remove('tick');else if(e.animationName==='gg-lvl')t.classList.remove('lvl')});
 const all=[...document.querySelectorAll('input[data-k]')];const up=()=>{bar.style.width=(all.length?all.filter(x=>x.checked).length/all.length*100:0)+'%'};all.forEach(x=>x.addEventListener('change',up));up();
 const run=q.oninput;let t;q.oninput=e=>{clearTimeout(t);t=setTimeout(()=>{run(e);const v=q.value.trim();if(!v)secs.forEach(d=>{d.open=open0.get(d)});em.style.display=v&&secs.every(d=>d.classList.contains('hide'))?'block':'none'},120)};
 q.addEventListener('keydown',e=>{if(e.key==='Escape'){if(hdr.classList.contains('sq')){qOpen(false);qb.focus()}else{q.value='';q.oninput({target:q})}}});})();

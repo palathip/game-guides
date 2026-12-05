@@ -60,7 +60,7 @@ main>details :is(p,dd,:not(.ck)>li){max-width:72ch}
 section>h2.h3{font:600 21px/1.19 var(--disp);margin:40px 0 12px}
 #intro ul{padding-left:20px;columns:2 300px;column-gap:32px}
 #intro li{margin:4px 0;break-inside:avoid}
-.note{background:var(--parch);border:0;border-radius:18px;padding:20px 24px;color:var(--ink80);box-shadow:inset 0 0 0 1px var(--hair)}
+.note{position:relative;background:var(--parch);border:0;border-radius:0;padding:20px 24px;color:var(--ink80);box-shadow:inset 0 0 0 1px var(--hair)}
 main>details{margin:0;border:0;border-radius:0;background:var(--canvas);padding:56px max(24px,calc((100% - 980px)/2))}
 main>details:nth-of-type(odd){background:var(--parch)}
 main>details.ch{content-visibility:auto;contain-intrinsic-size:auto 1400px}
@@ -383,3 +383,18 @@ header.sq .qb .qx{display:block}
 .home .cards a[style]{--fill:var(--acl);--blue:var(--acl)}
 html[data-theme="dark"] .home .cards a[style]{--fill:var(--acf);--blue:var(--acd)}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) .home .cards a[style]{--fill:var(--acf);--blue:var(--acd)}}
+
+/* ---- HUD headings and frames (DESIGN.md: game-UI direction B, chosen by the maintainer) ----
+   Overline: letter-spaced Latin label in the accent with a fading rule.
+   Frame: square panel with accent corner brackets (--fc), drawn as background
+   gradients on ::after so it costs no markup. */
+summary h2 .ov{display:flex;align-items:center;gap:10px;font:700 12px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--blue);margin:0 0 6px}
+summary h2 .ov::after{content:"";flex:1;min-width:24px;height:1px;background:linear-gradient(90deg,var(--blue),transparent)}
+.note{--fc:var(--blue)}
+.note::after{content:"";position:absolute;inset:0;pointer-events:none;--l:16px;--w:2px;background:
+ linear-gradient(var(--fc),var(--fc)) top left/var(--l) var(--w),linear-gradient(var(--fc),var(--fc)) top left/var(--w) var(--l),
+ linear-gradient(var(--fc),var(--fc)) top right/var(--l) var(--w),linear-gradient(var(--fc),var(--fc)) top right/var(--w) var(--l),
+ linear-gradient(var(--fc),var(--fc)) bottom left/var(--l) var(--w),linear-gradient(var(--fc),var(--fc)) bottom left/var(--w) var(--l),
+ linear-gradient(var(--fc),var(--fc)) bottom right/var(--l) var(--w),linear-gradient(var(--fc),var(--fc)) bottom right/var(--w) var(--l);background-repeat:no-repeat}
+main>details:nth-of-type(odd) .note{background:var(--canvas)}
+@media (forced-colors:active){.note::after{display:none}summary h2 .ov::after{background:CanvasText}}

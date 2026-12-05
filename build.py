@@ -12,7 +12,7 @@ TPL = ROOT / 'template'
 E = lambda s: html.escape(str(s), quote=True)
 LIMIT = 500 * 1024
 UI = {  # default Thai UI labels; override any via data["ui"]
-    'toc': 'สารบัญ', 'pick': 'เลือกบท', 'goto': 'ไปที่บท', 'to_start': '↑ เริ่มต้น', 'close': 'ปิด', 'to_top': 'กลับขึ้นบนสุด',
+    'ch_over': 'Chapter', 'toc': 'สารบัญ', 'pick': 'เลือกบท', 'goto': 'ไปที่บท', 'to_start': '↑ เริ่มต้น', 'close': 'ปิด', 'to_top': 'กลับขึ้นบนสุด',
     'search': 'ค้นหา', 'search_placeholder': 'ค้นหา…', 'empty': 'ไม่พบผลลัพธ์ ลองค้นด้วยคำอื่น',
     'collected': 'เก็บแล้ว', 'unit': 'ชิ้น', 'walkthrough': '🗺️ Walkthrough', 'checklist': 'เช็กลิสต์ของสะสม',
     'tips': 'ทิปบอส/การสู้', 'sources': 'แหล่งข้อมูล:', 'no_items_summary': 'ไม่มีของสะสมในแหล่งข้อมูล',
@@ -29,7 +29,7 @@ UI = {  # default Thai UI labels; override any via data["ui"]
     'flow_note': 'กล่องเรียงตามลำดับที่แหล่งข้อมูลเล่าเส้นทาง · ขอบเส้นประ = ต้องย้อนกลับ/หันหลัง · ขอบชมพูหนา = ศัตรู/บอสที่แหล่งระบุชื่อ (ตำแหน่งในลำดับเป็นการวางท้ายบทโดยประมาณ ไม่ใช่ลำดับจริง)',
 }
 # root "chapter_mode": "stage" -> chapters are stages: no Verse wording, "verses" optional. data["ui"] still wins.
-STAGE_UI = {'pick': 'เลือกด่าน', 'goto': 'ไปที่ด่าน', 'start': 'เริ่มด่าน', 'end': 'จบด่าน', 'legend_se': 'เริ่ม/จบด่าน',
+STAGE_UI = {'ch_over': 'Stage', 'pick': 'เลือกด่าน', 'goto': 'ไปที่ด่าน', 'start': 'เริ่มด่าน', 'end': 'จบด่าน', 'legend_se': 'เริ่ม/จบด่าน',
     'no_items': 'ไม่มีของสะสมในด่านนี้ตามแหล่งข้อมูล'}
 C_SE, C_BOSS = '#60a5fa', '#f472b6'
 ROUTE_COLORS = ('#60a5fa', '#f59e0b', '#34d399', '#f472b6', '#a78bfa', '#f87171', '#22d3ee', '#a3e635')
@@ -475,6 +475,18 @@ def file_html(f, base):
         sys.exit(f'ERROR: file block: PDF not found next to the guide: {href}')
     return f'<p class="src"><a href="{E(href)}">{E(f["label"])}</a></p>'
 
+def hud_title(title, ui):
+    """HUD heading (DESIGN.md, game-UI direction B). "01 – Name" -> overline "Chapter 01" + "Name";
+    "Chapter 2 – Name" -> overline "Chapter 2" + "Name". Only a short prefix with a digit is split,
+    so "แผนที่โลก – กดเลือกพื้นที่" stays one heading. The overline sits inside the <h2>,
+    so the accessible name still reads the whole title."""
+    m = re.fullmatch(r'(.{1,28}?) – (.+)', title, re.S)
+    if not m or not re.search(r'\d', m.group(1)):
+        return E(title)
+    pre = m.group(1)
+    over = f"{ui['ch_over']} {pre}" if pre.isdigit() else pre
+    return f'<span class="ov">{E(over)}</span>{E(m.group(2))}'
+
 def render(d, base=ROOT):
     stage = d.get('chapter_mode') == 'stage'
     ui = {**UI, **(STAGE_UI if stage else {}), **d.get('ui', {})}; T = d['types']
@@ -574,7 +586,7 @@ def render(d, base=ROOT):
             # static text for no-JS / search / text diff; replaced by SVG at runtime
             fallback = '<ol class="flx">' + ''.join(f'<li>{E(n["l"])}{(" · " + E(n["s"])) if n["s"] else ""}</li>' for n in nodes) + '</ol>'
             src = ' · '.join(f'<a href="{E(x["url"])}">{E(x["label"])}</a>' for x in s.get('sources', []))
-            secs.append(f'''<details class="ch" id="{E(s['id'])}"{op}><summary><h2>{E(s['title'])}</h2><span class="cnt">{len(typed)} {E(ui['unit'])}</span></summary>
+            secs.append(f'''<details class="ch" id="{E(s['id'])}"{op}><summary><h2>{hud_title(s['title'], ui)}</h2><span class="cnt">{len(typed)} {E(ui['unit'])}</span></summary>
 <p class="sm">{sm}</p>{('<p class="rts">' + ''.join(rchip(r) for r in s['routes']) + '</p>') if s.get('routes') else ''}{area_head(s) if 'area' in s and area_head else ''}{smaps(s)}{blocks(s.get('blocks', []))}
 ''' + ('' if s.get('flow') is False else f'''<h3>{E(ui['walkthrough'])}</h3><div class="lgk"><span style="--k:{C_SE}">{E(ui['legend_se'])}</span><span style="--k:{C_BOSS}">{E(ui['legend_boss'])}</span><span class="dash" style="--k:#f59e0b">{E(ui['legend_back'])}</span></div><p class="fhint">{E(ui['scroll_hint'])}</p><div class="flow" data-flow="{flow}">{fallback}</div>
 <p class="lg">{E(ui['flow_note'])}</p>
@@ -585,7 +597,7 @@ def render(d, base=ROOT):
             for b in s['blocks']:
                 if 'checklist' in b: cnt(b['checklist'])
             rts = ('<p class="rts">' + ''.join(rchip(r) for r in s['routes']) + '</p>') if s.get('routes') else ''
-            secs.append(f'<details id="{E(s["id"])}"{op}><summary><h2>{E(s["title"])}</h2></summary>{rts}{smaps(s)}{blocks(s["blocks"])}</details>')
+            secs.append(f'<details id="{E(s["id"])}"{op}><summary><h2>{hud_title(s["title"], ui)}</h2></summary>{rts}{smaps(s)}{blocks(s["blocks"])}</details>')
         if s.get('spoiler'):  # blurred + inert until the reveal button is pressed (template/map.js)
             h = secs[-1].replace('<details class="ch" ', '<details class="ch spl" ', 1).replace('<details id=', '<details class="spl" id=', 1)
             i = h.index('</summary>') + len('</summary>')

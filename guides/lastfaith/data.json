@@ -8,7 +8,7 @@
  "accent": "#546868",
  "images": "files",
  "footer": "ทำโดยออย 🎮 · ต.ค. 2026",
- "ui": {
+ "ui": {"ch_over": "Area", 
   "search_placeholder": "ค้นหาไอเทม บอส หรือพื้นที่…",
   "pick": "เลือกพื้นที่",
   "goto": "ไปที่",

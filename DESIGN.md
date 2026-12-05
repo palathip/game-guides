@@ -151,7 +151,7 @@ A save point is where a player stops for a few seconds, checks how far they have
 
 The incumbent surface is quiet and Apple-like: white and parchment bands, one blue for actions, a single Thai sans at generous line height, pill controls large enough for a thumb, flat panels with hairline edges. Key art carries the colour and the excitement; the interface stays calm around it so text over a busy game screen remains readable. Light and dark themes are first-class and switch from the system or a manual toggle.
 
-**Game-like direction (confirmed by the maintainer).** The interface should feel more like a game in three ways: (1) each game guide takes an accent colour from its own key art instead of the site-wide blue (built: `data.json` `accent`); (2) headings, frames and menus borrow from game UI (form not yet chosen: propose options to the maintainer, do not pick one); (3) presses and ticks answer with short feedback motion (built: press sink, tick pop, level-clear bump).
+**Game-like direction (confirmed by the maintainer).** The interface should feel more like a game in three ways: (1) each game guide takes an accent colour from its own key art instead of the site-wide blue (built: `data.json` `accent`); (2) headings and frames borrow from game UI (built, the maintainer chose "HUD" over Quest Log and RPG Window: a letter-spaced accent overline such as CHAPTER 01 / STAGE 01 / AREA 01 / MISSION 01 above each numbered section title, and square panels with corner brackets; menus and the picker are not yet restyled, so ask before changing them); (3) presses and ticks answer with short feedback motion (built: press sink, tick pop, level-clear bump).
 
 **Key Characteristics:**
 - Calm chrome, loud key art: colour comes from cover and hero images and per-game type badges.
@@ -233,7 +233,11 @@ The sticky header and catalog bar use a translucent bar with 20px backdrop blur 
 
 ## Shapes
 
-Two shapes do almost everything: the pill (9999px) for every pressable control, chip and search field, and the 18px panel for cards, notes, flow diagrams, maps, boss panels and the picker. Smaller radii are reserved for small objects: 14px recent-row tiles, 12px dialog fields, 8px thumbnails and stage chips, 6px keycaps and inline tags, 5px type badges. Circles (50%) are icon-only buttons: back, close, sync, back-to-top. Images inside panels clip to the panel radius; hero art is full-bleed with no radius.
+Three shapes. The pill (9999px) for every pressable control, chip and search field. The 18px panel for cards, flow diagrams, maps, dialogs and the picker. The **HUD frame** for content that must be read before acting, note panels and boss panels: square corners (0 radius), a 1px hairline edge, and 16px by 2px corner brackets in the frame colour (`--fc`: the page accent for notes, Boss Pink for bosses), drawn on `::after` and hidden in forced-colours mode. Smaller radii stay for small objects: 14px recent-row tiles, 12px dialog fields, 8px thumbnails and stage chips, 6px keycaps and inline tags, 5px type badges. Circles (50%) are icon-only buttons. Hero art is full-bleed with no radius.
+
+**The Bracket Means Read-This Rule.** Corner brackets mark only panels that hold a warning, objective or boss; never cards, controls or decoration.
+
+**The HUD Overline Rule.** A section title of the form `01 – Name` or `Chapter 2 – Name` renders as an overline (700 12px, 0.18em tracking, uppercase, accent, with a fading rule) above the name. The label comes from `ui.ch_over` (Chapter by default, Stage in stage mode). The overline lives inside the `<h2>` so the heading's accessible name is unchanged. Titles without a numbered prefix stay a single heading.
 
 ## Components
 
@@ -276,7 +280,7 @@ The Save Point's own components. A 4px pill progress bar (Chip Gray track, Contr
 - **Do** alternate Canvas and Parchment bands for long pages instead of adding borders or shadows.
 - **Do** ease with `cubic-bezier(.16,1,.3,1)` and respect `prefers-reduced-motion` by removing scale and slide.
 - **Do** design light and dark together; check text on both Parchment and Parchment Dark.
-- **Do** ask the maintainer before implementing the game-UI frame direction, and offer concrete options.
+- **Do** ask the maintainer, with concrete options, before taking the HUD language to menus, the picker or the hero.
 
 ### Don't:
 - **Don't** add shadows to surfaces at rest.

@@ -23,9 +23,16 @@ UI = {  # default Thai UI labels; override any via data["ui"]
     'need': 'ต้องมีก่อนเข้า', 'need_none': 'ไม่ต้องมีอะไร', 'links': 'ทางเชื่อม', 'gated': 'กลับมาทีหลัง', 'bosses': 'บอส',
     'u_name': 'ชื่อ', 'u_get': 'ได้ที่', 'u_how': 'วิธีได้', 'u_opens': 'เปิดพื้นที่', 'u_note': 'หมายเหตุ',
     'map_hint': '← เลื่อนซ้าย-ขวาเพื่อดูแผนที่ทั้งหมด · แตะพื้นที่เพื่อไปที่บทนั้น →', 'spoiler': 'มีสปอยล์ · แตะเพื่อเปิดอ่าน',
+    'boss_moves': 'ท่าโจมตี', 'boss_steps': 'วิธีรับมือ', 'routes': 'เส้นทาง', 'route_all': 'ทุกเส้นทาง',
+    'route_filter': 'กรองตามเส้นทาง', 'branch_at': 'ทางเลือกที่', 'locked': 'ปลดล็อกหลัง', 'end_show': 'แสดงสปอยล์', 'end_hide': 'ซ่อนสปอยล์',
+    'done': 'ทำแล้ว',
     'flow_note': 'กล่องเรียงตามลำดับที่แหล่งข้อมูลเล่าเส้นทาง · ขอบเส้นประ = ต้องย้อนกลับ/หันหลัง · ขอบชมพูหนา = ศัตรู/บอสที่แหล่งระบุชื่อ (ตำแหน่งในลำดับเป็นการวางท้ายบทโดยประมาณ ไม่ใช่ลำดับจริง)',
 }
+# root "chapter_mode": "stage" -> chapters are stages: no Verse wording, "verses" optional. data["ui"] still wins.
+STAGE_UI = {'pick': 'เลือกด่าน', 'goto': 'ไปที่ด่าน', 'start': 'เริ่มด่าน', 'end': 'จบด่าน', 'legend_se': 'เริ่ม/จบด่าน',
+    'no_items': 'ไม่มีของสะสมในด่านนี้ตามแหล่งข้อมูล'}
 C_SE, C_BOSS = '#60a5fa', '#f472b6'
+ROUTE_COLORS = ('#60a5fa', '#f59e0b', '#34d399', '#f472b6', '#a78bfa', '#f87171', '#22d3ee', '#a3e635')
 CLEARED_BTN = ('<button type="button" id="clr" class="clr" aria-pressed="false">'
     '<svg class="clr-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>'
     '<path d="M5 12.5l4.2 4.2L19 7.5"/></svg><span id="clrl">Mark as cleared</span></button>')
@@ -113,7 +120,12 @@ def maps_html(s, base, link=False, skip=()):
         if link:
             wh = img_size(b); src = E(f) + (f'" width="{wh[0]}" height="{wh[1]}' if wh else '')
         else: src = f'data:{mt};base64,{base64.b64encode(b).decode()}'
-        o.append(f'<figure class="map"><img src="{src}" alt="{E(m.get("caption", ""))}" loading="lazy" decoding="async">' + ((f'<figcaption><details class="capd"><summary>{E(m.get("caption","")[:40].rstrip())}…</summary>{cap}</details></figcaption>' if len(m.get('caption', '')) > 80 else f'<figcaption>{cap}</figcaption>') if cap else '') + '</figure>')
+        img = f'<img src="{src}" alt="{E(m.get("caption", ""))}" loading="lazy" decoding="async">'
+        co = m.get('callouts') or []
+        if co:  # x/y are % of the image, n matches the step number in the text
+            img = ('<div class="pins">' + img + ''.join(f'<span class="pin" style="left:{c["x"]:g}%;top:{c["y"]:g}%" aria-hidden="true">{E(c["n"])}</span>' for c in co) + '</div>'
+                   + ('<ol class="pinl">' + ''.join(f'<li><b class="pin">{E(c["n"])}</b> {E(c["text"])}</li>' for c in co if c.get('text')) + '</ol>' if any(c.get('text') for c in co) else ''))
+        o.append(f'<figure class="map">{img}' + ((f'<figcaption><details class="capd"><summary>{E(m.get("caption","")[:40].rstrip())}…</summary>{cap}</details></figcaption>' if len(m.get('caption', '')) > 80 else f'<figcaption>{cap}</figcaption>') if cap else '') + '</figure>')
     return ''.join(o)
 def check_inline(v, where, errs):
     _, e = sanitize_inline(v); errs += [f'{where}: {x}' for x in e]
@@ -148,23 +160,25 @@ def validate(d):
         if s.get('id') in ids or s.get('id') == 'intro': errs.append(f'{w}: duplicate id {s.get("id")}')
         ids.add(s.get('id'))
         if s.get('kind') == 'chapter':
-            req(s, 'items', list, w); req(s, 'verses', int, w)
+            req(s, 'items', list, w)
+            if d.get('chapter_mode') != 'stage' or 'verses' in s: req(s, 'verses', int, w)
             items(s.get('items', []), w + '.items')
             for j, t in enumerate(s.get('tips', [])): check_inline(t, f'{w}.tips[{j}]', errs)
             if 'flow' in s and not isinstance(s['flow'], bool): errs.append(f'{w}: "flow" must be true/false')
             if 'blocks' in s:
                 if not isinstance(s['blocks'], list): errs.append(f'{w}: "blocks" must be a list')
-                else: [block_check(b, f'{w}.blocks[{j}]', errs, items) for j, b in enumerate(s['blocks'])]
+                else: [block_check(b, f'{w}.blocks[{j}]', errs, items, keys) for j, b in enumerate(s['blocks'])]
             if 'gallery' in s and not isinstance(s['gallery'], bool): errs.append(f'{w}: "gallery" must be true/false')
             for j, x in enumerate(s.get('sources', [])):
                 if not re.match(r'^https?://', x.get('url', '')): errs.append(f'{w}.sources[{j}]: url must be http(s)')
         elif s.get('kind') == 'page':
             req(s, 'blocks', list, w)
-            for j, b in enumerate(s.get('blocks', [])): block_check(b, f'{w}.blocks[{j}]', errs, items)
+            for j, b in enumerate(s.get('blocks', [])): block_check(b, f'{w}.blocks[{j}]', errs, items, keys)
             if 'gallery' in s and not isinstance(s['gallery'], bool): errs.append(f'{w}: "gallery" must be true/false')
         else: errs.append(f'{w}: kind must be "chapter" or "page"')
-    for j, b in enumerate(d.get('intro', [])): block_check(b, f'intro[{j}]', errs, items)
+    for j, b in enumerate(d.get('intro', [])): block_check(b, f'intro[{j}]', errs, items, keys)
     errs += validate_map(d, ids)
+    errs += validate_ext(d, ids)
     for g in d['picker']:
         if g.get('style') not in ('main', 'side', 'ref'): errs.append(f'picker "{g.get("title")}": style must be main|side|ref')
         for it in g.get('items', []):
@@ -244,10 +258,78 @@ def validate_map(d, ids):
             errs.append(f'{w}: label.leader must be [[x1,y1],[x2,y2]]')
     return errs
 
+# ---------- optional blocks: boss / branch / endings, section routes, map callouts ----------
+def _strs(v): return isinstance(v, list) and all(isinstance(x, str) for x in v)
+def ext_check(k, v, w):
+    """Shape checks for the boss / branch / endings blocks. Section ids in branch are checked in validate_ext."""
+    e, inl = [], lambda x, ww: check_inline(x, ww, e)
+    if k == 'boss':
+        if not isinstance(v, dict) or not isinstance(v.get('name'), str): return [f'{w}: boss needs a string "name"']
+        if not isinstance(v.get('phases', []), list): return [f'{w}: boss.phases must be a list']
+        for j, ph in enumerate(v.get('phases', [])):
+            ww = f'{w}.boss.phases[{j}]'
+            if not isinstance(ph, dict): e.append(f'{ww}: must be an object'); continue
+            if 'label' in ph and not isinstance(ph['label'], str): e.append(f'{ww}: "label" must be a string')
+            for f in ('moves', 'steps'):
+                if not _strs(ph.get(f, [])): e.append(f'{ww}: "{f}" must be a list of strings')
+                else: [inl(x, f'{ww}.{f}') for x in ph.get(f, [])]
+        if 'note' in v: inl(v['note'], f'{w}.boss.note')
+    elif k == 'branch':
+        if not isinstance(v, dict): return [f'{w}: branch must be an object']
+        for j, c in enumerate(v.get('choices', [])):
+            ww = f'{w}.branch.choices[{j}]'
+            if not isinstance(c, dict) or not isinstance(c.get('at'), str) or not isinstance(c.get('options'), list): e.append(f'{ww}: needs string "at" and list "options"'); continue
+            for o in c['options']:
+                if not isinstance(o, dict) or not isinstance(o.get('label'), str): e.append(f'{ww}.options: each option needs a string "label"'); continue
+                for f in ('result', 'locked_until'):
+                    if f in o and not isinstance(o[f], str): e.append(f'{ww}.options: "{f}" must be a string')
+        for j, r in enumerate(v.get('routes', [])):
+            if not isinstance(r, dict) or not isinstance(r.get('name'), str) or not _strs(r.get('sections')): e.append(f'{w}.branch.routes[{j}]: needs string "name" and "sections" (section ids)')
+    elif k == 'endings':
+        if not isinstance(v, list) or not v: return [f'{w}: endings must be a non-empty list']
+        for j, r in enumerate(v):
+            ww = f'{w}.endings[{j}]'
+            if not isinstance(r, dict) or not isinstance(r.get('name'), str) or not isinstance(r.get('text'), str): e.append(f'{ww}: needs string "name" and "text"'); continue
+            inl(r['text'], f'{ww}.text')
+            if 'how' in r: inl(r['how'], f'{ww}.how')
+    return e
+
+def all_blocks(d):
+    yield from d.get('intro', [])
+    for s in d['sections']: yield from (s.get('blocks', []) if isinstance(s.get('blocks'), list) else [])
+
+def validate_ext(d, ids):
+    """Root chapter_mode, section routes, maps[].callouts and branch section ids."""
+    errs = []; num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+    if d.get('chapter_mode', 'verse') not in ('verse', 'stage'): errs.append('root: "chapter_mode" must be "verse" or "stage"')
+    for s in d['sections']:
+        w = f'section {s.get("id")}'
+        if 'routes' in s and not (_strs(s['routes']) and all(r and '|' not in r for r in s['routes'])): errs.append(f'{w}: "routes" must be a list of route names (no "|")')
+        for j, m in enumerate(s.get('maps', []) if isinstance(s.get('maps'), list) else []):
+            if not isinstance(m, dict) or 'callouts' not in m: continue
+            if not isinstance(m['callouts'], list): errs.append(f'{w}.maps[{j}]: callouts must be a list'); continue
+            for c in m['callouts']:
+                if not (isinstance(c, dict) and isinstance(c.get('n'), (int, str)) and not isinstance(c.get('n'), bool) and num(c.get('x')) and num(c.get('y'))
+                        and 0 <= c['x'] <= 100 and 0 <= c['y'] <= 100 and isinstance(c.get('text', ''), str)):
+                    errs.append(f'{w}.maps[{j}].callouts: each needs n, x and y (0-100, % of image) and optional text'); break
+    for b in all_blocks(d):
+        br = b.get('branch') if isinstance(b, dict) else None
+        if not isinstance(br, dict): continue
+        for r in br.get('routes', []):
+            for x in (r.get('sections') if isinstance(r, dict) and _strs(r.get('sections')) else []):
+                if x not in ids: errs.append(f'branch route {r.get("name")}: section {x} not found in sections')
+    return errs
+
+def has_ext(d):
+    """True when the guide uses any optional block/feature that needs template/blocks.css + blocks.js."""
+    return (any(isinstance(b, dict) and (b.keys() & {'boss', 'branch', 'endings'} or (isinstance(b.get('table'), dict) and 'keys' in b['table'])) for b in all_blocks(d))
+            or any('routes' in s or any(isinstance(m, dict) and m.get('callouts') for m in s.get('maps', [])) for s in d['sections']))
+
 PDF_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*\.pdf')
-def block_check(b, w, errs, items):
-    k = [x for x in ('h2', 'h3', 'p', 'list', 'olist', 'table', 'checklist', 'totals', 'unlocks', 'file') if x in b]
-    if len(k) != 1: errs.append(f'{w}: block needs exactly one of h2/h3/p/list/olist/table/checklist/totals/unlocks/file'); return
+BLOCKS = ('h2', 'h3', 'p', 'list', 'olist', 'table', 'checklist', 'totals', 'unlocks', 'file', 'boss', 'branch', 'endings')
+def block_check(b, w, errs, items, keys=None):
+    k = [x for x in BLOCKS if x in b]
+    if len(k) != 1: errs.append(f'{w}: block needs exactly one of ' + '/'.join(BLOCKS)); return
     k = k[0]
     if k == 'p': check_inline(b['p'], w, errs)
     if k in ('list', 'olist'): [check_inline(x, f'{w}.{k}', errs) for x in b[k]]
@@ -256,6 +338,15 @@ def block_check(b, w, errs, items):
         t = b['table']
         for r in t.get('rows', []):
             if len(r) != len(t.get('head', [])): errs.append(f'{w}: row has {len(r)} cells, head has {len(t.get("head", []))}')
+        if 'keys' in t:  # optional tick column: one checklist key per row (same rules as item keys)
+            tk = t['keys']
+            if not isinstance(tk, list) or len(tk) != len(t.get('rows', [])) or not all(isinstance(x, str) and x for x in tk):
+                errs.append(f'{w}: table.keys must be a list of non-empty strings, one per row')
+            elif keys is not None:
+                for x in tk:
+                    if x in keys: errs.append(f'{w}: duplicate key {x}')
+                    keys.add(x)
+    if k in ('boss', 'branch', 'endings'): errs += ext_check(k, b[k], w)
     if k == 'file':
         f = b['file']
         if not isinstance(f, dict) or not isinstance(f.get('label'), str) or not f.get('label'):
@@ -335,8 +426,9 @@ def file_html(f, base):
     return f'<p class="src"><a href="{E(href)}">{E(f["label"])}</a></p>'
 
 def render(d, base=ROOT):
-    ui = {**UI, **d.get('ui', {})}; T = d['types']
-    link = d.get('images') == 'files'; feat = has_feat(d)
+    stage = d.get('chapter_mode') == 'stage'
+    ui = {**UI, **(STAGE_UI if stage else {}), **d.get('ui', {})}; T = d['types']
+    link = d.get('images') == 'files'; feat = has_feat(d); ext = has_ext(d)
     d = {**d, 'sections_by_id': {s['id']: s for s in d['sections']}}
     area_head, unlocks_tbl, world = map_parts(d, ui, base, link) if feat else (None, None, None)
     WM = d.get('worldMap'); wm_img = WM['image'] if WM else None
@@ -360,7 +452,42 @@ def render(d, base=ROOT):
     def cnt(lst):
         for it in lst:
             if 'type' in it: counts[it['type']] = counts.get(it['type'], 0) + 1
-    def tbl(t): return '<div class="tw"><table><tr>' + ''.join(f'<th>{E(h)}</th>' for h in t['head']) + '</tr>' + ''.join('<tr>' + ''.join(f'<td>{E(c)}</td>' for c in r) + '</tr>' for r in t['rows']) + '</table></div>'
+    def tbl(t):
+        if 'keys' in t:  # tick column: same localStorage/Gist keys as checklist items
+            return ('<div class="tw"><table class="tck"><tr>' + f'<th><span class="sr">{E(ui["done"])}</span></th>' + ''.join(f'<th>{E(h)}</th>' for h in t['head']) + '</tr>'
+                    + ''.join(f'<tr><td><input type="checkbox" data-k="{E(k)}" aria-label="{E(r[0] if r else k)}"></td>' + ''.join(f'<td>{E(c)}</td>' for c in r) + '</tr>' for k, r in zip(t['keys'], t['rows'])) + '</table></div>')
+        return '<div class="tw"><table><tr>' + ''.join(f'<th>{E(h)}</th>' for h in t['head']) + '</tr>' + ''.join('<tr>' + ''.join(f'<td>{E(c)}</td>' for c in r) + '</tr>' for r in t['rows']) + '</table></div>'
+    # route chips (section "routes" + branch block). Colors follow first appearance.
+    rcol = {}
+    for r in [r for s in d['sections'] for r in s.get('routes', [])] + [r.get('name') for b in all_blocks(d) if 'branch' in b for r in b['branch'].get('routes', [])]:
+        rcol.setdefault(r, ROUTE_COLORS[len(rcol) % len(ROUTE_COLORS)])
+    rchip = lambda r: f'<span class="rt" style="--c:{rcol[r]}">{E(r)}</span>'
+    pshort = {it['id']: it['short'] for g in d['picker'] for it in g.get('items', [])}
+    def schip(i):
+        if i not in d['sections_by_id']: return E(i)
+        t = d['sections_by_id'][i]['title']
+        return f'<a class="sc" href="#{E(i)}" title="{E(t)}">{E(pshort.get(i) or t)}</a>'
+    def boss(b):
+        o = [f'<div class="boss"><p class="bn">{E(b["name"])}</p>']
+        for ph in b.get('phases', []):
+            o.append('<div class="bph">' + (f'<p class="bpl">{E(ph["label"])}</p>' if ph.get('label') else '')
+                     + (f'<p class="bk">{E(ui["boss_moves"])}</p><ul>' + ''.join(f'<li>{sanitize_inline(x)[0]}</li>' for x in ph['moves']) + '</ul>' if ph.get('moves') else '')
+                     + (f'<p class="bk">{E(ui["boss_steps"])}</p><ol>' + ''.join(f'<li>{sanitize_inline(x)[0]}</li>' for x in ph['steps']) + '</ol>' if ph.get('steps') else '') + '</div>')
+        if b.get('note'): o.append(f'<p class="lg">{sanitize_inline(b["note"])[0]}</p>')
+        return ''.join(o) + '</div>'
+    def branch(b):
+        o = ['<div class="br">']
+        for c in b.get('choices', []):
+            o.append(f'<div class="brc"><p class="bk">{E(ui["branch_at"])} {schip(c["at"])}</p><ul class="bro">' + ''.join(
+                f'<li><b>{E(x["label"])}</b>' + (f' <span class="arw" aria-hidden="true">→</span> {rchip(x["result"]) if x.get("result") in rcol else E(x.get("result", ""))}' if x.get('result') else '')
+                + (f' <span class="lk">🔒 {E(ui["locked"])} {E(x["locked_until"])}</span>' if x.get('locked_until') else '') + '</li>' for x in c['options']) + '</ul></div>')
+        for r in b.get('routes', []):
+            o.append(f'<div class="brr">{rchip(r["name"])}<span class="brs">' + '<span class="arw" aria-hidden="true">→</span>'.join(schip(x) for x in r['sections']) + '</span></div>')
+        return ''.join(o) + '</div>'
+    def endings(lst):
+        return '<ul class="ends">' + ''.join(
+            f'<li><p class="en0"><b>{E(r["name"])}</b>' + (f' <span class="mut">{sanitize_inline(r["how"])[0]}</span>' if r.get('how') else '') + '</p>'
+            f'<button type="button" class="enb" aria-expanded="false" data-alt="{E(ui["end_hide"])}">{E(ui["end_show"])}</button><div class="enc" inert><p>{sanitize_inline(r["text"])[0]}</p></div></li>' for r in lst) + '</ul>'
     def blocks(bl, intro=False):
         o = []
         for b in bl:
@@ -374,6 +501,9 @@ def render(d, base=ROOT):
             elif 'checklist' in b: o.append(f'<ul class="ck">{checklist(b["checklist"])}</ul>')
             elif 'totals' in b: o.append('{{TOTALS}}')
             elif 'unlocks' in b: o.append(unlocks_tbl() if unlocks_tbl else '')
+            elif 'boss' in b: o.append(boss(b['boss']))
+            elif 'branch' in b: o.append(branch(b['branch']))
+            elif 'endings' in b: o.append(endings(b['endings']))
         return ('\n' if intro else '').join(o)
     secs = []
     for s in d['sections']:
@@ -385,8 +515,8 @@ def render(d, base=ROOT):
             summ = {}
             for x in typed: summ[x['type']] = summ.get(x['type'], 0) + 1
             sm = ' '.join(f'{badge(t)}×{n}' for t, n in summ.items()) or f'<span class="mut">{E(ui["no_items_summary"])}</span>'
-            v = s['verses']
-            nodes = [{'k': 'start', 'l': ui['start'], 's': ui['verses'].format(n=v) if v else ui['no_verses'], 'c': C_SE}]
+            v = s.get('verses', 0)
+            nodes = [{'k': 'start', 'l': ui['start'], 's': '' if stage else ui['verses'].format(n=v) if v else ui['no_verses'], 'c': C_SE}]
             nodes += [{'k': 'it', 'l': f'#{i+1} {T[x["type"]]["short"]}', 's': x.get('short') or x['where'], 'c': T[x['type']]['color'], **({'b': 1} if x.get('backtrack') else {})} for i, x in enumerate(typed)]
             nodes += [{'k': 'boss', 'l': e, 's': ui['enemy_sub'], 'c': C_BOSS} for e in s.get('enemies', [])]
             nodes += [{'k': 'end', 'l': ui['end'], 's': '', 'c': C_SE}]
@@ -395,7 +525,7 @@ def render(d, base=ROOT):
             fallback = '<ol class="flx">' + ''.join(f'<li>{E(n["l"])}{(" · " + E(n["s"])) if n["s"] else ""}</li>' for n in nodes) + '</ol>'
             src = ' · '.join(f'<a href="{E(x["url"])}">{E(x["label"])}</a>' for x in s.get('sources', []))
             secs.append(f'''<details class="ch" id="{E(s['id'])}"{op}><summary><h2>{E(s['title'])}</h2><span class="cnt">{len(typed)} {E(ui['unit'])}</span></summary>
-<p class="sm">{sm}</p>{area_head(s) if 'area' in s and area_head else ''}{smaps(s)}{blocks(s.get('blocks', []))}
+<p class="sm">{sm}</p>{('<p class="rts">' + ''.join(rchip(r) for r in s['routes']) + '</p>') if s.get('routes') else ''}{area_head(s) if 'area' in s and area_head else ''}{smaps(s)}{blocks(s.get('blocks', []))}
 ''' + ('' if s.get('flow') is False else f'''<h3>{E(ui['walkthrough'])}</h3><div class="lgk"><span style="--k:{C_SE}">{E(ui['legend_se'])}</span><span style="--k:{C_BOSS}">{E(ui['legend_boss'])}</span><span class="dash" style="--k:#f59e0b">{E(ui['legend_back'])}</span></div><p class="fhint">{E(ui['scroll_hint'])}</p><div class="flow" data-flow="{flow}">{fallback}</div>
 <p class="lg">{E(ui['flow_note'])}</p>
 ''') + f'''<h3>{E(ui['checklist'])}</h3><ul class="ck">{checklist(its) or f'<li class="mut">{E(ui["no_items"])}</li>'}</ul>
@@ -404,7 +534,8 @@ def render(d, base=ROOT):
         else:
             for b in s['blocks']:
                 if 'checklist' in b: cnt(b['checklist'])
-            secs.append(f'<details id="{E(s["id"])}"{op}><summary><h2>{E(s["title"])}</h2></summary>{smaps(s)}{blocks(s["blocks"])}</details>')
+            rts = ('<p class="rts">' + ''.join(rchip(r) for r in s['routes']) + '</p>') if s.get('routes') else ''
+            secs.append(f'<details id="{E(s["id"])}"{op}><summary><h2>{E(s["title"])}</h2></summary>{rts}{smaps(s)}{blocks(s["blocks"])}</details>')
         if s.get('spoiler'):  # blurred + inert until the reveal button is pressed (template/map.js)
             h = secs[-1].replace('<details class="ch" ', '<details class="ch spl" ', 1).replace('<details id=', '<details class="spl" id=', 1)
             i = h.index('</summary>') + len('</summary>')
@@ -414,10 +545,15 @@ def render(d, base=ROOT):
     cls = {'main': 'gm', 'side': 'gj', 'ref': 'gr'}
     def pk(it):
         f = full[it['id']]; sub = f.split(' – ', 1)[1] if ' – ' in f else f
-        return f'<a href="#{E(it["id"])}" data-s="{E(it["id"])}" title="{E(f)}" aria-label="{E(f)}"><b>{E(it["short"])}</b><span>{E(sub)}</span></a>'
-    picker = ''.join(f'<div class="pg"><h2 class="pgh">{E(g["title"])}</h2><div class="grid {cls[g["style"]]}">' + ''.join(pk(i) for i in g['items']) + '</div></div>' for g in d['picker'])
+        rr = d['sections_by_id'][it['id']].get('routes')
+        dr = f' data-r="{E("|".join(rr))}"' if rr else ''
+        return f'<a href="#{E(it["id"])}" data-s="{E(it["id"])}"{dr} title="{E(f)}" aria-label="{E(f)}"><b>{E(it["short"])}</b><span>{E(sub)}</span></a>'
+    sroutes = [r for r in rcol if any(r in s.get('routes', []) for s in d['sections'])]
+    picker = (f'<div class="rtf" role="group" aria-label="{E(ui["route_filter"])}"><button type="button" aria-pressed="true" data-r="">{E(ui["route_all"])}</button>'
+              + ''.join(f'<button type="button" aria-pressed="false" data-r="{E(r)}" style="--c:{rcol[r]}">{E(r)}</button>' for r in sroutes) + '</div>') if sroutes else ''
+    picker += ''.join(f'<div class="pg"><h2 class="pgh">{E(g["title"])}</h2><div class="grid {cls[g["style"]]}">' + ''.join(pk(i) for i in g['items']) + '</div></div>' for g in d['picker'])
     cfg = json.dumps({'key': d['storage_key'], 'lang': d.get('lang', 'th'), 'ui': {'collected': ui['collected'], 'unit': ui['unit']}}, ensure_ascii=False).replace('</', '<\\/')
-    js = (TPL / 'state.js').read_text(encoding='utf-8') + '\n' + (TPL / 'app.js').read_text(encoding='utf-8') + ((TPL / 'map.js').read_text(encoding='utf-8') if feat else '')
+    js = (TPL / 'state.js').read_text(encoding='utf-8') + '\n' + (TPL / 'app.js').read_text(encoding='utf-8') + ((TPL / 'map.js').read_text(encoding='utf-8') if feat else '') + ((TPL / 'blocks.js').read_text(encoding='utf-8') if ext else '')
     # Must match template/page.html exactly: <script>const GG={{config}};\n{{js}}</script>
     # The head boot script is hashed too (it does not contain {{ }} placeholders).
     script = 'const GG=' + cfg + ';\n' + js
@@ -453,7 +589,7 @@ def render(d, base=ROOT):
         site_nav = ''
     # style.css lives in template/, so url("fonts/…") is correct for index.html.
     # Built guides inline that CSS at guides/<game>/, where the same files are two levels up.
-    css = (TPL / 'style.css').read_text(encoding='utf-8') + ((TPL / 'map.css').read_text(encoding='utf-8') if feat else '')
+    css = (TPL / 'style.css').read_text(encoding='utf-8') + ((TPL / 'map.css').read_text(encoding='utf-8') if feat else '') + ((TPL / 'blocks.css').read_text(encoding='utf-8') if ext else '')
     css = css.replace('url("fonts/', 'url("../../template/fonts/')
     rep = {'lang': E(d.get('lang', 'th')), 'title': E(d['title']), 'heading': E(d['heading']), 'slug': E(d.get('game', '')), 'hero': hero, 'picker': picker,
            'intro': blocks(d.get('intro', []), True).replace('{{TOTALS}}', totals), 'sections': '\n'.join(secs).replace('{{TOTALS}}', totals),

@@ -40,7 +40,7 @@ class ThemeClearedTests(unittest.TestCase):
 
     def test_home_slugs_match_storage_keys(self):
         index = (ROOT / 'index.html').read_text(encoding='utf-8')
-        self.assertEqual(index.count('class="bdg"'), 6)
+        self.assertEqual(index.count('class="bdg"'), 7)
         self.assertIn('role="switch"', index)
         self.assertIn('src="template/state.js"', index)
         for path in (ROOT / 'guides').glob('*/data.json'):

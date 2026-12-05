@@ -75,7 +75,8 @@
     if (!total || !key || !el) continue;
     const d = Math.min(done(key), total);
     prog.set(a, [d, total]);
-    el.querySelector('.pgt').textContent = d ? `${d}/${total}` : `เช็กลิสต์ ${total}`;
+    /* Cards with a HUD overline already show the checklist size there, so the footer always reads n/m. */
+    el.querySelector('.pgt').textContent = d || a.querySelector('.cb .ov') ? `${d}/${total}` : `เช็กลิสต์ ${total}`;
     el.classList.toggle('on', d > 0);
     el.style.setProperty('--p', (d / total * 100).toFixed(1) + '%');
     el.querySelector('.sr').textContent = d ? `เก็บแล้ว ${d} จาก ${total} รายการ` : `เช็กลิสต์ ${total} รายการ`;

@@ -125,3 +125,13 @@ body.forEach(r=>[...r.cells].forEach((c,i)=>{c.setAttribute('role','cell');const
 (()=>{const b=document.getElementById('totop');if(!b)return;let tk=0;
 const upd=()=>{tk=0;b.classList.toggle('on',scrollY>innerHeight*2)};addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});upd();
 b.addEventListener('click',()=>{const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;scrollTo({top:0,behavior:rm?'auto':'smooth'});const p=document.getElementById('pkb');if(p)p.focus({preventScroll:true})})})();
+
+/* Hero save slot: collected n/m, sections complete x/y, state (cleared date from Mark as cleared, else playing). */
+(()=>{const h1=document.getElementById('hs1');if(!h1)return;const h2=document.getElementById('hs2'),h3=document.getElementById('hs3');
+const all=[...document.querySelectorAll('input[data-k]')];const secs=[...document.querySelectorAll('main>details')].map(d=>[...d.querySelectorAll('input[data-k]')]).filter(b=>b.length);
+const U=GG.ui;const u=()=>{const n=all.filter(x=>x.checked).length;h1.textContent=n+'/'+all.length;const c=secs.filter(b=>b.every(x=>x.checked)).length;h2.textContent=c+'/'+secs.length;h2.classList.toggle('won',secs.length>0&&c===secs.length);
+let iso='';try{iso=GGState.normCleared(JSON.parse(localStorage.getItem(GGState.CLEARED_KEY)||'{}'))[GGState.slugOf(GG.key)]||''}catch(e){}const dt=iso?new Date(iso):null;
+const ok=!!dt&&!isNaN(dt);h3.textContent=ok?dt.toLocaleDateString(GG.lang==='th'?'th-TH':undefined,{day:'numeric',month:'short'}):U.s_playing;h3.previousElementSibling.textContent=ok?U.s_cleared:U.s_state;h3.classList.toggle('won',ok)};
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('input[data-k]'))u()});
+const b=document.getElementById('clr');if(b)new MutationObserver(u).observe(b,{attributes:true,attributeFilter:['aria-pressed']});
+addEventListener('storage',e=>{if(!e.key||e.key==='gg-cleared')u()});u()})();

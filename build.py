@@ -12,6 +12,7 @@ TPL = ROOT / 'template'
 E = lambda s: html.escape(str(s), quote=True)
 LIMIT = 500 * 1024
 UI = {  # default Thai UI labels; override any via data["ui"]
+    'hero_over': 'Game Guide', 's_collected': 'เก็บแล้ว', 's_done': 'บทครบ', 's_state': 'สถานะ', 's_playing': 'กำลังเล่น', 's_cleared': 'เคลียร์เมื่อ',
     'ch_over': 'Chapter', 'toc': 'สารบัญ', 'pick': 'เลือกบท', 'goto': 'ไปที่บท', 'to_start': 'เริ่มต้น', 'close': 'ปิด', 'to_top': 'กลับขึ้นบนสุด',
     'search': 'ค้นหา', 'search_placeholder': 'ค้นหา…', 'empty': 'ไม่พบผลลัพธ์ ลองค้นด้วยคำอื่น',
     'collected': 'เก็บแล้ว', 'unit': 'ชิ้น', 'walkthrough': '🗺️ Walkthrough', 'checklist': 'เช็กลิสต์ของสะสม',
@@ -234,8 +235,8 @@ def accent_vars(seed):
     while _contrast(_hex(L, C, H), '#1c1c1e') < 7: L += .01
     dk = _hex(L, min(C, .14), H)
     on = _hex(.17, .03, H); fill = _hex(.70, C, H)
-    return {'light': {'blue': lt, 'fill': lt, 'focus': lt, 'on-blue': '#fff', 'mark': _hex(.95, .035, H), 'sel': _hex(.87, .07, H), 'ac-soft': _hex(.93, .05, H)},
-            'dark': {'blue': dk, 'fill': fill, 'focus': dk, 'on-blue': on, 'mark': _hex(.30, .06, H), 'sel': _hex(.38, .09, H), 'ac-soft': _hex(.27, .06, H)}}
+    return {'light': {'blue': lt, 'fill': lt, 'focus': lt, 'on-blue': '#fff', 'mark': _hex(.95, .035, H), 'sel': _hex(.87, .07, H), 'ac-soft': _hex(.93, .05, H), 'ac-hi': dk},
+            'dark': {'blue': dk, 'fill': fill, 'focus': dk, 'on-blue': on, 'mark': _hex(.30, .06, H), 'sel': _hex(.38, .09, H), 'ac-soft': _hex(.27, .06, H), 'ac-hi': dk}}
 def accent_css(seed):
     v = accent_vars(seed)
     decl = lambda t: ';'.join(f'--{k}:{x}' for k, x in v[t].items())
@@ -615,7 +616,7 @@ def render(d, base=ROOT):
     picker = (f'<div class="rtf" role="group" aria-label="{E(ui["route_filter"])}"><button type="button" aria-pressed="true" data-r="">{E(ui["route_all"])}</button>'
               + ''.join(f'<button type="button" aria-pressed="false" data-r="{E(r)}" style="--c:{rcol[r]}">{E(r)}</button>' for r in sroutes) + '</div>') if sroutes else ''
     picker += ''.join(f'<div class="pg"><h2 class="pgh">{E(g["title"])}</h2><div class="grid {cls[g["style"]]}">' + ''.join(pk(i) for i in g['items']) + '</div></div>' for g in d['picker'])
-    cfg = json.dumps({'key': d['storage_key'], 'lang': d.get('lang', 'th'), 'ui': {'collected': ui['collected'], 'unit': ui['unit']}}, ensure_ascii=False).replace('</', '<\\/')
+    cfg = json.dumps({'key': d['storage_key'], 'lang': d.get('lang', 'th'), 'ui': {k: ui[k] for k in ('collected', 'unit', 's_cleared', 's_playing', 's_state')}}, ensure_ascii=False).replace('</', '<\\/')
     js = (TPL / 'state.js').read_text(encoding='utf-8') + '\n' + (TPL / 'app.js').read_text(encoding='utf-8') + ((TPL / 'map.js').read_text(encoding='utf-8') if feat else '') + ((TPL / 'blocks.js').read_text(encoding='utf-8') if ext else '')
     # Must match template/page.html exactly: <script>const GG={{config}};\n{{js}}</script>
     # The head boot script is hashed too (it does not contain {{ }} placeholders).
@@ -664,6 +665,8 @@ def render(d, base=ROOT):
            'back_href': E(d.get('back_href') or '../../index.html'),
            'back_label': E(d.get('back_label') or 'กลับไปคู่มือทั้งหมด'),
            'cleared': '' if ref else CLEARED_BTN,
+           'hero_over': E(d.get('ui', {}).get('hero_over') or ('Controller Guide' if ref else ui['hero_over'])),
+           'hero_stats': '' if ref else ('<dl class="hs">' + ''.join(f'<div><dt>{E(ui[k])}</dt><dd id="{i}">–</dd></div>' for k, i in (('s_collected', 'hs1'), ('s_done', 'hs2'), ('s_state', 'hs3'))) + '</dl>'),
            'site_nav': site_nav}
     rep.update({f'ui.{k}': E(v) for k, v in ui.items()})
     return re.sub(r'\{\{([\w.]+)\}\}', lambda m: rep[m.group(1)], tpl), counts

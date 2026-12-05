@@ -151,7 +151,7 @@ A save point is where a player stops for a few seconds, checks how far they have
 
 The incumbent surface is quiet and Apple-like: white and parchment bands, one blue for actions, a single Thai sans at generous line height, pill controls large enough for a thumb, flat panels with hairline edges. Key art carries the colour and the excitement; the interface stays calm around it so text over a busy game screen remains readable. Light and dark themes are first-class and switch from the system or a manual toggle.
 
-**Game-like direction (confirmed by the maintainer).** The interface should feel more like a game in three ways: (1) each game guide takes an accent colour from its own key art instead of the site-wide blue (built: `data.json` `accent`); (2) headings and frames borrow from game UI (built, the maintainer chose "HUD" over Quest Log and RPG Window: a letter-spaced accent overline such as CHAPTER 01 / STAGE 01 / AREA 01 / MISSION 01 above each numbered section title, and square panels with corner brackets; the chapter picker became a HUD level select; the hero and the catalog are not yet restyled, so ask before changing them); (3) presses and ticks answer with short feedback motion (built: press sink, tick pop, level-clear bump).
+**Game-like direction (confirmed by the maintainer).** The interface should feel more like a game in three ways: (1) each game guide takes an accent colour from its own key art instead of the site-wide blue (built: `data.json` `accent`); (2) headings and frames borrow from game UI (built, the maintainer chose "HUD" over Quest Log and RPG Window: a letter-spaced accent overline such as CHAPTER 01 / STAGE 01 / AREA 01 / MISSION 01 above each numbered section title, and square panels with corner brackets; the chapter picker became a HUD level select; the guide hero became a HUD save slot and catalog cards gained a HUD overline and full-width progress bar; ask before taking the HUD language anywhere else); (3) presses and ticks answer with short feedback motion (built: press sink, tick pop, level-clear bump).
 
 **Key Characteristics:**
 - Calm chrome, loud key art: colour comes from cover and hero images and per-game type badges.
@@ -264,9 +264,15 @@ Calm, thumb-sized and unmistakable.
 - **Search:** pill, Canvas fill, hairline border, leading 18px magnifier, trailing "/" keycap hint on hover-capable devices and a themed clear button once there is text. Focus shifts the border to Focus Blue and adds the field focus halo.
 - **Checklist checkbox:** native 20px checkbox tinted by `accent-color`, inside a 44px tall label; checked items strike through and fade to 50%.
 
+### Hero (HUD save slot, chosen by the maintainer)
+Key art stays full-bleed. The overline (Game Guide / Controller Guide), the title and the save stats sit in a dark translucent panel (rgba(8,10,12,.62), 8px blur) with corner brackets, up to 720px wide. The hero is always dark, so it uses `--ac-hi`, the accent's light tone, in both themes. Guide pages show three stats: collected `n/m`, sections complete `x/y`, and state. State is the cleared date when the reader pressed **Mark as cleared** (label "เคลียร์เมื่อ"), otherwise "กำลังเล่น". **The Cleared Is Declared Rule:** cleared is something the reader declares; it is never inferred from a full checklist, and a full checklist never shows a Cleared mark. Controller manuals show the panel without stats.
+
+### Catalog cards (original card + HUD details, chosen by the maintainer)
+The rounded card stays. An overline in the card's accent reads `platforms · N ชิ้น`, uppercase, without letter-spacing. A full-width progress bar with `n/m` replaces the platform icons in the footer. The Cleared badge on the cover is unchanged and follows Mark as cleared only.
+
 ### Navigation
 - **Site nav:** text pills (600 15px, Ink 80); the current page is a Controller Blue pill. Hidden from the guide header on phones, where the hero back button covers it.
-- **Chapter picker (HUD level select, chosen by the maintainer over a stage list and a world path):** story and side groups are a grid of square tiles (5 per row on desktop, 4 on phones). Each tile shows the section number (700 17px, accent, tabular), the name under it on wide screens, and a 3px checklist progress bar. A section whose checklist is full is **cleared**: the tile fills with the accent, its text uses the on-accent colour, and a check replaces the bar. The current section gets corner brackets and, unless cleared, the soft accent tint; the grid opens scrolled to it. Reference groups are compact square chips. Group labels are accent with a fading rule and no letter-spacing (Thai). Popover on desktop, bottom sheet on phones. The **Start** button in the picker header is a secondary pill in the soft accent tint with an up-to-top icon, 44px tall.
+- **Chapter picker (HUD level select, chosen by the maintainer over a stage list and a world path):** story and side groups are a grid of square tiles (5 per row on desktop, 4 on phones). Each tile shows the section number (700 17px, accent, tabular), the name under it on wide screens, and a 3px checklist progress bar. A section whose checklist is full is **complete** (not "cleared", which only Mark as cleared sets): the tile fills with the accent, its text uses the on-accent colour, and a check replaces the bar. The current section gets corner brackets and, unless cleared, the soft accent tint; the grid opens scrolled to it. Reference groups are compact square chips. Group labels are accent with a fading rule and no letter-spacing (Thai). Popover on desktop, bottom sheet on phones. The **Start** button in the picker header is a secondary pill in the soft accent tint with an up-to-top icon, 44px tall.
 - **Back-to-top:** 48px floating circle, bottom right, appears after two screens of scrolling.
 
 ### Progress and Cleared (signature)
@@ -280,7 +286,7 @@ The Save Point's own components. A 4px pill progress bar (Chip Gray track, Contr
 - **Do** alternate Canvas and Parchment bands for long pages instead of adding borders or shadows.
 - **Do** ease with `cubic-bezier(.16,1,.3,1)` and respect `prefers-reduced-motion` by removing scale and slide.
 - **Do** design light and dark together; check text on both Parchment and Parchment Dark.
-- **Do** ask the maintainer, with concrete options, before taking the HUD language to the hero or the catalog.
+- **Do** ask the maintainer, with concrete options, before taking the HUD language to new surfaces.
 
 ### Don't:
 - **Don't** add shadows to surfaces at rest.

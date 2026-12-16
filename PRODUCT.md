@@ -25,7 +25,7 @@ What existing wikis and English guides do not combine, confirmed by the maintain
 
 ## Operating Context
 
-- Hosted on GitHub Pages (palathip.github.io). Home catalog at `index.html`, Controller Guide catalog at `controllers/index.html`.
+- Hosted on GitHub Pages (palathip.github.io/game-guides/) and also served at boombibu.dev/game-guides/ through a Vercel rewrite in palathip/boombibu-web. Each origin keeps its own localStorage, so progress moves between them only through Gist sync. Home catalog at `index.html`, Controller Guide catalog at `controllers/index.html`.
 - Content authors write `guides/<game>/data.json` (and `controllers/<id>/data.json`) per `schema.md`; `build.py` merges it with `template/` into one HTML file per guide. Current named authors in page footers: โซอี้ and ออย.
 - Readers return to the same guide across many sessions; checklist state lives in localStorage under each guide's `storage_key`, and "cleared" dates under `gg-cleared`.
 
